@@ -8,7 +8,7 @@
     "d3": "2.10.3",
     "font-awesome": "4.7.0",
     "github-fork-ribbon-css": "^0.2.3",
-    "grunt": "^1.6.1",
+    "grunt": "^1.6.3",
     "grunt-cli": "^1.5.0",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-concat": "^2.1.0",
