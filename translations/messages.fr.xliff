@@ -510,6 +510,50 @@
                 <source>report.view.contract_work_duration</source>
                 <target>Durée de travail contractuelle</target>
             </trans-unit>
+            <trans-unit id="report.freelance_tjm.label">
+                <source>report.freelance_tjm.label</source>
+                <target>TJM des freelances</target>
+            </trans-unit>
+            <trans-unit id="report.freelance_tjm_evolution.label">
+                <source>report.freelance_tjm_evolution.label</source>
+                <target>Évolution du TJM des freelances</target>
+            </trans-unit>
+            <trans-unit id="report.freelance_tjm.intro">
+                <source>report.freelance_tjm.intro</source>
+                <target>Taux journalier moyen (TJM) déclaré par les %count% freelances de la sélection.</target>
+            </trans-unit>
+            <trans-unit id="report.freelance_tjm.warning">
+                <source>report.freelance_tjm.warning</source>
+                <target>L'échantillon de freelances est réduit (25 à 50 réponses par campagne) : ces chiffres donnent un ordre de grandeur et sont masqués en dessous du nombre minimum de réponses. Les TJM inférieurs à 100 € ou supérieurs à 3 000 € sont écartés comme erreurs de saisie probables.</target>
+            </trans-unit>
+            <trans-unit id="report.view.freelance_tjm_median">
+                <source>report.view.freelance_tjm_median</source>
+                <target>TJM médian</target>
+            </trans-unit>
+            <trans-unit id="report.view.freelance_tjm_interquartile">
+                <source>report.view.freelance_tjm_interquartile</source>
+                <target>50 % des TJM sont compris entre</target>
+            </trans-unit>
+            <trans-unit id="report.view.freelance_work_days_median">
+                <source>report.view.freelance_work_days_median</source>
+                <target>Nombre médian de jours travaillés par an</target>
+            </trans-unit>
+            <trans-unit id="report.view.campaign">
+                <source>report.view.campaign</source>
+                <target>Campagne</target>
+            </trans-unit>
+            <trans-unit id="report.view.median">
+                <source>report.view.median</source>
+                <target>Médiane</target>
+            </trans-unit>
+            <trans-unit id="report.view.first_quartile">
+                <source>report.view.first_quartile</source>
+                <target>1er quartile</target>
+            </trans-unit>
+            <trans-unit id="report.view.third_quartile">
+                <source>report.view.third_quartile</source>
+                <target>3e quartile</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

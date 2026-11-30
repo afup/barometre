@@ -171,6 +171,15 @@ services:
             - setChildReports: [ [ '@App\Report\StatusEvolutionReport' ] ]
         tags: ['barometre.report']
 
+    App\Report\FreelanceTjmEvolutionReport:
+        arguments: ['@App\RequestModifier\RequestModifierCollection', '%minResult%']
+
+    App\Report\FreelanceTjmReport:
+        parent: App\Report\AbstractReport
+        calls:
+            - setChildReports: [ [ '@App\Report\FreelanceTjmEvolutionReport' ] ]
+        tags: ['barometre.report']
+
     App\Report\CompanyDepartmentReport:
         parent: App\Report\AbstractReport
         tags: ['barometre.report']

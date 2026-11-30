@@ -1,0 +1,26 @@
+<p class="lead">
+    {{ "report.freelance_tjm.intro" | trans({'%count%': results.count}) }}
+</p>
+<table class="table table-striped">
+    <tbody>
+        <tr>
+            <th>{{ "report.view.freelance_tjm_median" | trans }}</th>
+            <td class="text-right"><strong>{{ results.median|number_format(0, ',', ' ') }} €</strong></td>
+        </tr>
+        <tr>
+            <th>{{ "report.view.freelance_tjm_interquartile" | trans }}</th>
+            <td class="text-right">{{ results.q1|number_format(0, ',', ' ') }} € – {{ results.q3|number_format(0, ',', ' ') }} €</td>
+        </tr>
+        {% if results.work_days is not null %}
+            <tr>
+                <th>{{ "report.view.freelance_work_days_median" | trans }}</th>
+                <td class="text-right">{{ results.work_days }}</td>
+            </tr>
+        {% endif %}
+        <tr>
+            <th>{{ "report.view.response_number" | trans }}</th>
+            <td class="text-right">{{ results.count }}</td>
+        </tr>
+    </tbody>
+</table>
+<p class="text-muted">{{ "report.freelance_tjm.warning" | trans }}</p>
