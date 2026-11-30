@@ -65,7 +65,7 @@ class SalaryEvolutionReport extends AbstractReport implements AlterableReportInt
 
         $qb->orderBy('response.grossAnnualSalary', 'asc');
 
-        $qb->setFirstResult($percentile / 100 * $campaignCount);
+        $qb->setFirstResult((int) ($percentile / 100 * $campaignCount));
         $qb->setMaxResults(1);
 
         $result = $qb->fetchAssociative();

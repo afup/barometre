@@ -26,7 +26,7 @@ class CertificationFilter implements FilterInterface
             'query_builder' => static function (EntityRepository $repository) {
                 return $repository
                     ->createQueryBuilder('certification')
-                    ->orderBy('certification.name', 'ASC');
+                    ->orderBy('certification.name');
             },
         ]);
     }

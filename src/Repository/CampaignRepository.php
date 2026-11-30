@@ -31,7 +31,7 @@ class CampaignRepository extends ServiceEntityRepository
     public function findAllOrderedByDate()
     {
         return $this->createQueryBuilder('campaign')
-            ->addOrderBy('campaign.name', 'ASC')
+            ->addOrderBy('campaign.name')
             ->getQuery()
             ->getResult();
     }

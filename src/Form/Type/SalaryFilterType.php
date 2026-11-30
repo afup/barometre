@@ -16,7 +16,7 @@ class SalaryFilterType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('min', IntegerType::class, ['required' => false, 'attr' => ['placeholder' => 'filter.salary.min']])

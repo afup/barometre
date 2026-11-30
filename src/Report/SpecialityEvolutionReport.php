@@ -26,7 +26,7 @@ class SpecialityEvolutionReport extends AbstractReport implements AlterableRepor
             ->select('speciality.name as specialityName')
             ->addSelect('campaign.name')
             ->addSelect('COUNT(response.id) as nbResponse')
-            ->add('where', 'speciality.name is not null')
+            ->where('speciality.name is not null')
             ->join(
                 'response',
                 'response_speciality',

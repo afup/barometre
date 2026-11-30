@@ -29,7 +29,7 @@ abstract class AbstractDistributionEvolutionReport extends AbstractReport implem
             ->select('response.'.$this->getFieldName())
             ->addSelect('campaign.name')
             ->addSelect('COUNT(response.id) as nbResponse')
-            ->add('where', 'response.'.$this->getFieldName().' is not null')
+            ->where('response.'.$this->getFieldName().' is not null')
             ->join('response', 'campaign', 'campaign', 'response.campaign_id = campaign.id')
             ->having('nbResponse >= :minResult')
             ->setParameter('minResult', $this->minResult)

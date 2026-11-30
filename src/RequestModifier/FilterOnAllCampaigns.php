@@ -31,7 +31,7 @@ class FilterOnAllCampaigns implements RequestModifierInterface
             $campaignIds[] = $campaign->getId();
         }
 
-        $filter = $request->get('filter', []);
+        $filter = $request->query->all('filter');
         $filter['campaign'] = $campaignIds;
         $request->query->set('filter', $filter);
     }
