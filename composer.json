@@ -10,26 +10,23 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "agallou/departements": "^0.1.0",
-        "agallou/grunt-hash-assets-bundle": "^1.0.0",
         "agallou/regions": "^0.2.0",
-        "doctrine/annotations": "^2.0",
-        "doctrine/doctrine-bundle": "^2.5",
-        "doctrine/doctrine-migrations-bundle": "^3.2",
-        "doctrine/orm": "^2.11",
-        "knplabs/knp-menu-bundle": "^3.2",
+        "doctrine/doctrine-bundle": "^3.1",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.5",
+        "knplabs/knp-menu-bundle": "^3.8",
         "symfony/apache-pack": "^1.0",
-        "symfony/asset": "^6.4",
-        "symfony/console": "^6.4",
-        "symfony/dotenv": "^6.4",
+        "symfony/asset": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dotenv": "^8.2",
         "symfony/flex": "^1.17|^2",
-        "symfony/form": "^6.4",
-        "symfony/framework-bundle": "^6.4",
-        "symfony/proxy-manager-bridge": "^6.4",
-        "symfony/runtime": "^6.4",
-        "symfony/security-csrf": "^6.4",
-        "symfony/translation": "^6.4",
-        "symfony/twig-bundle": "^6.4",
-        "symfony/yaml": "^6.4",
+        "symfony/form": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/runtime": "^8.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.5",
         "twig/twig": "^3.5"
     },
@@ -78,15 +75,15 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "6.4.*"
+            "require": "8.2.*"
         }
     },
     "require-dev": {
-        "doctrine/doctrine-fixtures-bundle": "^3.4",
-        "nelmio/alice": "^3.10",
+        "doctrine/doctrine-fixtures-bundle": "^4.3",
+        "nelmio/alice": "^3.17",
         "phpunit/phpunit": "^11.0",
-        "symfony/maker-bundle": "^1.36",
-        "symfony/stopwatch": "^6.4",
-        "symfony/web-profiler-bundle": "^6.4"
+        "symfony/maker-bundle": "^1.68",
+        "symfony/stopwatch": "^8.2",
+        "symfony/web-profiler-bundle": "^8.2"
     }
 }

@@ -16,15 +16,6 @@ services:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
 
-    knp_menu.twig.extension:
-        class: Knp\Menu\Twig\MenuExtension
-        arguments:
-            - '@knp_menu.helper'
-            - '@knp_menu.matcher'
-            - '@knp_menu.manipulator'
-        tags:
-            - { name: twig.extension }
-
     _instanceof:
         App\Enums\EnumsInterface:
             tags: ['barometre.enums']
@@ -74,6 +65,7 @@ services:
             - '@App\Filtering\DefaultContext'
 
     App\Filtering\DefaultContext:
+        class: App\Filtering\Context
         factory: ['@App\Filtering\DefaultContextFactory', 'createFromRequestStack']
         arguments: ['@request_stack']
 
@@ -125,6 +117,13 @@ services:
           - { name: twig.extension }
 
     App\Twig\Extension\CountyExtension:
+        tags:
+          - { name: twig.extension }
+
+    App\Twig\Extension\GruntAssetExtension:
+        arguments:
+            $assetsDir: '%kernel.project_dir%/public/assets'
+            $basePath: '/assets'
         tags:
           - { name: twig.extension }
 

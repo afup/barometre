@@ -26,7 +26,7 @@ class SpecialityFilter implements FilterInterface
             'query_builder' => static function (EntityRepository $repository) {
                 return $repository
                     ->createQueryBuilder('speciality')
-                    ->orderBy('speciality.name', 'ASC');
+                    ->orderBy('speciality.name');
             },
         ]);
     }

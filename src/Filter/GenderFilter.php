@@ -43,13 +43,13 @@ class GenderFilter implements FilterInterface
                     return $queryBuilder->expr()->isNull('response.gender');
                 }
 
-                return $queryBuilder->expr()->eq('response.gender', $value);
+                return $queryBuilder->expr()->eq('response.gender', (string) $value);
             },
             $values[$this->getName()]
         );
 
         $queryBuilder->andWhere(
-            new CompositeExpression(CompositeExpression::TYPE_OR, $condition)
+            CompositeExpression::or(...$condition)
         );
     }
 

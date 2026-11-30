@@ -17,8 +17,7 @@ class CompanyCountyReport extends AbstractReport
         $data = $this->queryBuilder
             ->select('response.companyDepartment as companyDepartment')
             ->addSelect('response.annualSalary as annualSalary')
-            ->execute()
-            ->fetchAll()
+            ->fetchAllAssociative()
         ;
 
         $preparedData = $this->groupDataByRegion($data);

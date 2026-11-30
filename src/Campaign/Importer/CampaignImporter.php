@@ -35,8 +35,8 @@ class CampaignImporter
     public function import(
         FormatInterface $format,
         $name,
-        \DateTime $startDate,
-        \DateTime $endDate,
+        \DateTimeInterface $startDate,
+        \DateTimeInterface $endDate,
         $filename,
         $separator = ';',
     ) {

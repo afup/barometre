@@ -1,17 +1,14 @@
 afup_barometre_homepage:
   path: /
   methods: GET
-  controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController
+  redirect_to: /about
   defaults:
-    path: /about
     permanent: false
 
 afup_barometre_form:
   path: /campaign/2026
   methods: GET
-  controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController
-  defaults:
-    path: /about
+  redirect_to: /about
 
 controllers:
   resource:

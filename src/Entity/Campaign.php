@@ -19,11 +19,11 @@ class Campaign
     #[ORM\Column(type: 'string', length: 100)]
     protected string $name;
 
-    #[ORM\Column(type: 'date')]
-    protected \DateTime $startDate;
+    #[ORM\Column(type: 'date_immutable')]
+    protected \DateTimeImmutable $startDate;
 
-    #[ORM\Column(type: 'date')]
-    protected \DateTime $endDate;
+    #[ORM\Column(type: 'date_immutable')]
+    protected \DateTimeImmutable $endDate;
 
     public function getId(): int
     {
@@ -42,26 +42,26 @@ class Campaign
         return $this->name;
     }
 
-    public function setStartDate(\DateTime $startDate): self
+    public function setStartDate(\DateTimeInterface $startDate): self
     {
-        $this->startDate = $startDate;
+        $this->startDate = \DateTimeImmutable::createFromInterface($startDate);
 
         return $this;
     }
 
-    public function getStartDate(): \DateTime
+    public function getStartDate(): \DateTimeImmutable
     {
         return $this->startDate;
     }
 
-    public function setEndDate(\DateTime $endDate): self
+    public function setEndDate(\DateTimeInterface $endDate): self
     {
-        $this->endDate = $endDate;
+        $this->endDate = \DateTimeImmutable::createFromInterface($endDate);
 
         return $this;
     }
 
-    public function getEndDate(): \DateTime
+    public function getEndDate(): \DateTimeImmutable
     {
         return $this->endDate;
     }
