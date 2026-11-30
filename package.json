@@ -27,6 +27,6 @@
     "select2": "4.0.13",
     "select2-bootstrap-theme": "0.1.0-beta.10",
     "tablesorter": "2.32.0",
-    "tarteaucitronjs": "1.29.0"
+    "tarteaucitronjs": "1.33.0"
   }
 }
