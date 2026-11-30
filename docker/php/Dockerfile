@@ -16,6 +16,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 RUN curl -sS https://get.symfony.com/cli/installer | bash \
-    && mv /root/.symfony*/bin/symfony /usr/local/bin/symfony
+    && mv /root/.config/symfony-cli/bin/symfony /usr/local/bin/symfony
 
 WORKDIR /app
