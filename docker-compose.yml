@@ -1,6 +1,8 @@
 services:
   db:
-    image: mysql:5.5
+    image: mysql:5.7
+    # Same SQL mode as production (no ONLY_FULL_GROUP_BY)
+    command: --sql-mode=STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_USER: barometreuser
