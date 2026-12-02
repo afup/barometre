@@ -1,0 +1,14 @@
+symfonycasts_sass:
+    root_sass:
+        - '%kernel.project_dir%/assets/sass/main.scss'
+    sass_options:
+        style: compressed
+        load_path:
+            - '%kernel.project_dir%/assets/lib'
+        # Les sources tierces (Bootstrap 3) émettent des dépréciations Sass
+        quiet_deps: true
+
+when@dev:
+    symfonycasts_sass:
+        sass_options:
+            style: expanded

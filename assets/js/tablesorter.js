@@ -7,10 +7,10 @@ $(document).ready(function () {
         header     : 'bootstrap-header', // give the header a gradient background
         footerRow  : '',
         footerCells: '',
-        icons        : 'fa', // base icon class added to the <i> in the header
-        iconSortNone : 'fa-chevron-up fa-unsorted',
-        iconSortAsc  : 'fa-chevron-up',     // includes classes for Bootstrap v2 & v3
-        iconSortDesc : 'fa-chevron-down', // includes classes for Bootstrap v2 & v3
+        icons        : 'icon', // base icon class added to the <i> in the header
+        iconSortNone : 'icon-chevron-up icon-unsorted',
+        iconSortAsc  : 'icon-chevron-up',   // includes classes for Bootstrap v2 & v3
+        iconSortDesc : 'icon-chevron-down', // includes classes for Bootstrap v2 & v3
         active     : '', // applied when column is sorted
         hover      : '', // use custom css here - bootstrap class may not override it
         filterRow  : '', // filter row class

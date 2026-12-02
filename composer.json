@@ -28,6 +28,7 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2",
+        "symfonycasts/sass-bundle": "^0.10",
         "twig/extra-bundle": "^3.5",
         "twig/twig": "^3.5"
     },

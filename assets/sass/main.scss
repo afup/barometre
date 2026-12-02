@@ -6,19 +6,19 @@
 @import "bootstrap";
 
 // Select2
-@import "vendor/select2";
-@import "vendor/select2-bootstrap";
+@import "legacy/select2";
+@import "legacy/select2-bootstrap";
 
 // Colorbrewer
-@import "vendor/colorbrewer";
+@import "colorbrewer/colorbrewer";
 
 //github ribbon
-@import "vendor/github-fork-ribbon/gh-fork-ribbon";
+@import "github-fork-ribbon/gh-fork-ribbon";
 
 // tarteaucitron
 @import "_tarteaucitron.scss";
 
-@import "vendor/font-awesome";
+@import "icons";
 
 // Barometre
 @import "global";

@@ -6,7 +6,7 @@
   > .content {
     border-top: 1px solid $gray-lighter;
     margin-bottom: 0;
-    padding: $grid-gutter-width/2;
+    padding: $grid-gutter-width * 0.5;
     padding-top: $grid-gutter-width;
   }
 }

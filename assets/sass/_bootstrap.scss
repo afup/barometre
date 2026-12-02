@@ -1,30 +1,30 @@
 // Core variables and mixins
-@import "vendor/bootstrap/variables";
-@import "vendor/bootstrap/mixins";
+@import "bootstrap-sass/variables";
+@import "bootstrap-sass/mixins";
 
 // Reset
-@import "vendor/bootstrap/normalize";
-@import "vendor/bootstrap/print";
+@import "bootstrap-sass/normalize";
+@import "bootstrap-sass/print";
 
 // Core CSS
-@import "vendor/bootstrap/scaffolding";
-@import "vendor/bootstrap/type";
-@import "vendor/bootstrap/grid";
-@import "vendor/bootstrap/tables";
-@import "vendor/bootstrap/forms";
-@import "vendor/bootstrap/buttons";
-@import "vendor/bootstrap/button-groups";
+@import "bootstrap-sass/scaffolding";
+@import "bootstrap-sass/type";
+@import "bootstrap-sass/grid";
+@import "bootstrap-sass/tables";
+@import "bootstrap-sass/forms";
+@import "bootstrap-sass/buttons";
+@import "bootstrap-sass/button-groups";
 
 // Components
-@import "vendor/bootstrap/component-animations";
-@import "vendor/bootstrap/navs";
-@import "vendor/bootstrap/navbar";
-@import "vendor/bootstrap/close";
-@import "vendor/bootstrap/dropdowns";
-@import "vendor/bootstrap/labels";
-@import "vendor/bootstrap/alerts";
-@import "vendor/bootstrap/list-group";
+@import "bootstrap-sass/component-animations";
+@import "bootstrap-sass/navs";
+@import "bootstrap-sass/navbar";
+@import "bootstrap-sass/close";
+@import "bootstrap-sass/dropdowns";
+@import "bootstrap-sass/labels";
+@import "bootstrap-sass/alerts";
+@import "bootstrap-sass/list-group";
 
 // Utility classes
-@import "vendor/bootstrap/utilities";
-@import "vendor/bootstrap/responsive-utilities";
+@import "bootstrap-sass/utilities";
+@import "bootstrap-sass/responsive-utilities";

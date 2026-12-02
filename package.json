@@ -4,28 +4,20 @@
   "devDependencies": {
     "bootstrap-sass": "^3.4.3",
     "cheerio-select": "2.1.0",
-    "colorbrewer": "^1.6.1",
     "d3": "2.10.3",
-    "font-awesome": "4.7.0",
-    "github-fork-ribbon-css": "^0.2.3",
     "grunt": "^1.6.3",
     "grunt-cli": "^1.5.0",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-concat": "^2.1.0",
-    "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-cssmin": "^5.0.0",
     "grunt-contrib-jshint": "^3.2.0",
     "grunt-contrib-uglify": "^5.2.2",
     "grunt-contrib-watch": "^1.1.0",
     "grunt-filerev": "^2.3.1",
-    "grunt-sass": "^4.1.0",
     "grunt-shell": "^4.0.0",
     "highcharts": "^12.6.2",
     "highchartTable": "highchartTable/jquery-highchartTable-plugin",
     "jquery": "^3.7.1",
-    "sass": "^1.92.1",
     "select2": "4.0.13",
-    "select2-bootstrap-theme": "0.1.0-beta.10",
     "tablesorter": "2.32.0"
   }
 }
