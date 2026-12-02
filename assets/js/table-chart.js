@@ -7,30 +7,32 @@
 // aux en-têtes ; la bibliothèque n'est chargée que sur les pages qui ont des
 // graphiques.
 
+// Couleurs du site de l'AFUP (afup/web), aussi utilisées par la feuille de style
 const CHART_COLORS = {
-    blue: '#4C6EAF',
-    teal: '#5495ab',
-    orange: '#cd8546',
-    purple: '#7e6a9d',
-    green: '#8fa156',
-    text: '#333333',
+    blue: '#007BBA', // afup-500
+    lightBlue: '#36A7DF', // afup-300
+    navy: '#2B3E74', // afup-700
+    ruby: '#D50068', // ruby-500
+    pink: '#ED95C0', // ruby-200
+    text: '#3E3D40', // neutre-700
     muted: '#555555',
-    grid: '#eeeeee',
-    axis: '#999999',
+    grid: '#E5E7EB', // neutre-300
+    axis: '#929292', // neutre-400
 };
 
 // Palette par défaut des séries
-const THEME_COLORS = [CHART_COLORS.blue, CHART_COLORS.orange, CHART_COLORS.purple, CHART_COLORS.green, CHART_COLORS.teal, '#92A8CD', '#A47D7C', '#B5CA92', '#999999'];
+const THEME_COLORS = [CHART_COLORS.blue, CHART_COLORS.ruby, CHART_COLORS.navy, CHART_COLORS.lightBlue, CHART_COLORS.pink, '#1D2241', '#ED0678', '#929292'];
 
 // Couleurs de l'ancienne palette encore codées en dur dans certains templates
 const LEGACY_COLORS = {
+    '#4c6eaf': CHART_COLORS.blue,
     '#343477': CHART_COLORS.blue,
-    '#3d96ae': CHART_COLORS.teal,
-    '#882d60': CHART_COLORS.orange,
-    '#a14679': CHART_COLORS.orange,
-    '#db843d': CHART_COLORS.orange,
-    '#80699b': CHART_COLORS.purple,
-    '#89a54e': CHART_COLORS.green,
+    '#3d96ae': CHART_COLORS.pink,
+    '#882d60': CHART_COLORS.ruby,
+    '#a14679': CHART_COLORS.ruby,
+    '#db843d': CHART_COLORS.ruby,
+    '#80699b': CHART_COLORS.navy,
+    '#89a54e': CHART_COLORS.lightBlue,
 };
 
 const ALLOWED_GRAPH_TYPES = ['column', 'line', 'area', 'spline', 'pie'];
