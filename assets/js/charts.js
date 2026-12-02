@@ -127,13 +127,22 @@ $(document).ready(function () {
             }
 
             if ($(this).data('graph-type') === 'line') {
+                // Par défaut les courbes sont des salaires annuels, affichés en k€.
+                // data-graph-value-unit="euro" affiche la valeur exacte en euros (ex. TJM).
+                var formatValue = $(this).data('graph-value-unit') === 'euro' ?
+                    function (value) {
+                        return Highcharts.numberFormat(value, 0, ',', '\u00a0') + '\u00a0€';
+                    } :
+                    function (value) {
+                        return Math.round(value / 1000) + ' k€';
+                    };
                 highChartConfig.series.forEach(function(item) {
                     item.lineWidth = 2;
                     item.marker = {
                         enabled: true,
                         radius: 4
                     };
-                    // Seule la dernière valeur de chaque courbe est affichée, en couleur et en k€
+                    // Seule la dernière valeur de chaque courbe est affichée, en couleur
                     item.dataLabels = {
                         enabled: true,
                         align: 'left',
@@ -144,14 +153,14 @@ $(document).ready(function () {
                             if (this.point.index !== this.series.points.length - 1) {
                                 return null;
                             }
-                            return '<span style="color: ' + this.series.color + '">' + Math.round(this.y / 1000) + ' k€</span>';
+                            return '<span style="color: ' + this.series.color + '">' + formatValue(this.y) + '</span>';
                         }
                     };
                 });
                 highChartConfig.yAxis.forEach(function(axis) {
                     axis.labels = axis.labels || {};
                     axis.labels.formatter = function () {
-                        return Math.round(this.value / 1000) + ' k€';
+                        return formatValue(this.value);
                     };
                 });
                 highChartConfig.chart.marginRight = 60;
