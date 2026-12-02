@@ -510,6 +510,30 @@
                 <source>report.view.contract_work_duration</source>
                 <target>Durée de travail contractuelle</target>
             </trans-unit>
+            <trans-unit id="report.freelance_tjm.label">
+                <source>report.freelance_tjm.label</source>
+                <target>Évolution du TJM des freelances</target>
+            </trans-unit>
+            <trans-unit id="report.view.campaign">
+                <source>report.view.campaign</source>
+                <target>Campagne</target>
+            </trans-unit>
+            <trans-unit id="report.view.median">
+                <source>report.view.median</source>
+                <target>Médiane</target>
+            </trans-unit>
+            <trans-unit id="report.view.average">
+                <source>report.view.average</source>
+                <target>Moyenne</target>
+            </trans-unit>
+            <trans-unit id="report.view.percentile_10">
+                <source>report.view.percentile_10</source>
+                <target>10ème percentile</target>
+            </trans-unit>
+            <trans-unit id="report.view.percentile_90">
+                <source>report.view.percentile_90</source>
+                <target>90ème percentile</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

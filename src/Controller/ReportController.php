@@ -24,6 +24,17 @@ class ReportController extends AbstractController
 
         $report = $manager->getReport($reportName);
 
+        // Un rapport d'évolution affiché seul porte sur toutes les campagnes,
+        // comme lorsqu'il est affiché en sous-rapport.
+        if ($report instanceof AlterableReportInterface) {
+            $alteredRequest = clone $masterRequest;
+            $report->alterRequest($alteredRequest);
+
+            $manager = $this->getManager();
+            $manager->handleRequest($alteredRequest);
+            $report = $manager->getReport($reportName);
+        }
+
         $report->execute();
 
         $childReports = [];
