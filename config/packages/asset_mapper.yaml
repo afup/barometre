@@ -5,7 +5,6 @@ framework:
         # Fichiers gérés par Grunt
         excluded_patterns:
             - '*/assets/js/*'
-            - '*/assets/logos/**'
             - '*/assets/sass/**'
         # Le dossier public/assets/ est utilisé par Grunt
         public_prefix: /static/

@@ -16,7 +16,6 @@
 !/bin/console
 /node_modules/
 /public/assets/
-/public/js/
 /assets/sass/vendor/
 /assets/sass/generated/
 /.sass-cache/

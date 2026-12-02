@@ -17,7 +17,6 @@ module.exports = function(grunt) {
           {expand: false, src: 'node_modules/github-fork-ribbon-css/gh-fork-ribbon.css',  dest: 'assets/sass/vendor/github-fork-ribbon/gh-fork-ribbon.scss'},
           {expand: false, src: 'node_modules/font-awesome/css/font-awesome.css', dest: 'assets/sass/vendor/font-awesome.scss'},
           {expand: true, cwd: 'node_modules/font-awesome/fonts/', src: ['**'], dest: 'public/assets/fonts/'},
-          {expand: true, cwd: 'node_modules/tarteaucitronjs/', src: ['*.js', 'lang/tarteaucitron.fr.js'], dest: 'public/js/tarteaucitron/'},
         ]
       }
     },
@@ -95,10 +94,6 @@ module.exports = function(grunt) {
       css: {
         src: 'var/cache/grunt/main.css',
         dest: 'public/assets/css/'
-      },
-      logos: {
-        src: 'assets/logos/*',
-        dest: 'public/assets/logos/'
       }
     },
 
