@@ -8,13 +8,13 @@
     {% for year, press_reviews in press_review_by_year|reverse(true) %}
         <h2>{{ year }}</h2>
         {% for press_review in press_reviews|reverse %}
-            <div class="row press-review--container">
-                <div class="col-md-2 press-review--logo-container">
-                    <img src="{{ asset('images/press_review/' ~ press_review.media_logo) }}" class="press-review--logo"/>
+            <div class="my-5 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div class="flex shrink-0 justify-center sm:w-40">
+                    <img src="{{ asset('images/press_review/' ~ press_review.media_logo) }}" class="max-h-12 max-w-full" alt=""/>
                 </div>
-                <div class="col-md-10">
-                    <h3><a href="{{ press_review.url }}">{{ press_review.title }}</a></h3>
-                    Publié le {{ press_review.date|date('d/m/Y') }}
+                <div>
+                    <h3 class="m-0"><a href="{{ press_review.url }}">{{ press_review.title }}</a></h3>
+                    <p class="m-0 text-sm text-neutre-400">Publié le {{ press_review.date|date('d/m/Y') }}</p>
                 </div>
             </div>
         {% endfor %}

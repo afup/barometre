@@ -1,0 +1,60 @@
+/* Icônes SVG (Font Awesome Free 6, CC BY 4.0) affichées via un masque CSS :
+   elles prennent la couleur du texte (currentColor) et la taille de police. */
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    -webkit-mask: var(--icon) no-repeat center / contain;
+    mask: var(--icon) no-repeat center / contain;
+}
+
+.icon-male {
+    --icon: url("../icons/male.svg");
+    background-color: currentColor;
+}
+
+.icon-female {
+    --icon: url("../icons/female.svg");
+    background-color: currentColor;
+}
+
+.icon-frown {
+    --icon: url("../icons/frown.svg");
+    background-color: currentColor;
+}
+
+.icon-smile {
+    --icon: url("../icons/smile.svg");
+    background-color: currentColor;
+}
+
+.icon-linux {
+    --icon: url("../icons/linux.svg");
+    background-color: currentColor;
+}
+
+.icon-windows {
+    --icon: url("../icons/windows.svg");
+    background-color: currentColor;
+}
+
+.icon-apple {
+    --icon: url("../icons/apple.svg");
+    background-color: currentColor;
+}
+
+.icon-chevron-down {
+    --icon: url("../icons/chevron-down.svg");
+    background-color: currentColor;
+}
+
+.icon-chevron-up {
+    --icon: url("../icons/chevron-up.svg");
+    background-color: currentColor;
+}
+
+.icon-sort {
+    --icon: url("../icons/sort.svg");
+    background-color: currentColor;
+}

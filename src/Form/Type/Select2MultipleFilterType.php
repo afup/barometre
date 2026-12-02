@@ -23,7 +23,7 @@ class Select2MultipleFilterType extends AbstractType
                 'multiple' => true,
                 'required' => false,
                 'attr' => [
-                    'class' => 'select2',
+                    'class' => 'multiselect',
                 ],
                 'choice_translation_domain' => false,
             ]
