@@ -526,14 +526,6 @@
                 <source>report.freelance_tjm.warning</source>
                 <target>L'échantillon de freelances est réduit (25 à 50 réponses par campagne) : ces chiffres donnent un ordre de grandeur et sont masqués en dessous du nombre minimum de réponses. Les TJM inférieurs à 100 € ou supérieurs à 3 000 € sont écartés comme erreurs de saisie probables.</target>
             </trans-unit>
-            <trans-unit id="report.view.freelance_tjm_median">
-                <source>report.view.freelance_tjm_median</source>
-                <target>TJM médian</target>
-            </trans-unit>
-            <trans-unit id="report.view.freelance_tjm_interquartile">
-                <source>report.view.freelance_tjm_interquartile</source>
-                <target>50 % des TJM sont compris entre</target>
-            </trans-unit>
             <trans-unit id="report.view.freelance_work_days_median">
                 <source>report.view.freelance_work_days_median</source>
                 <target>Nombre médian de jours travaillés par an</target>
@@ -546,13 +538,17 @@
                 <source>report.view.median</source>
                 <target>Médiane</target>
             </trans-unit>
-            <trans-unit id="report.view.first_quartile">
-                <source>report.view.first_quartile</source>
-                <target>1er quartile</target>
+            <trans-unit id="report.view.average">
+                <source>report.view.average</source>
+                <target>Moyenne</target>
             </trans-unit>
-            <trans-unit id="report.view.third_quartile">
-                <source>report.view.third_quartile</source>
-                <target>3e quartile</target>
+            <trans-unit id="report.view.percentile_10">
+                <source>report.view.percentile_10</source>
+                <target>10ème percentile</target>
+            </trans-unit>
+            <trans-unit id="report.view.percentile_90">
+                <source>report.view.percentile_90</source>
+                <target>90ème percentile</target>
             </trans-unit>
         </body>
     </file>

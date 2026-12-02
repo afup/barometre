@@ -4,12 +4,20 @@
 <table class="table table-striped">
     <tbody>
         <tr>
-            <th>{{ "report.view.freelance_tjm_median" | trans }}</th>
+            <th>{{ "report.view.average" | trans }}</th>
+            <td class="text-right">{{ results.avg|number_format(0, ',', ' ') }} €</td>
+        </tr>
+        <tr>
+            <th>{{ "report.view.percentile_10" | trans }}</th>
+            <td class="text-right">{{ results.per_10|number_format(0, ',', ' ') }} €</td>
+        </tr>
+        <tr>
+            <th>{{ "report.view.median" | trans }}</th>
             <td class="text-right"><strong>{{ results.median|number_format(0, ',', ' ') }} €</strong></td>
         </tr>
         <tr>
-            <th>{{ "report.view.freelance_tjm_interquartile" | trans }}</th>
-            <td class="text-right">{{ results.q1|number_format(0, ',', ' ') }} € – {{ results.q3|number_format(0, ',', ' ') }} €</td>
+            <th>{{ "report.view.percentile_90" | trans }}</th>
+            <td class="text-right">{{ results.per_90|number_format(0, ',', ' ') }} €</td>
         </tr>
         {% if results.work_days is not null %}
             <tr>

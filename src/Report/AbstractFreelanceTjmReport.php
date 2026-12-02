@@ -11,8 +11,8 @@ use Doctrine\DBAL\Query\QueryBuilder;
  * Base commune aux rapports sur le TJM des freelances.
  *
  * Le TJM et le nombre de jours travaillés par an sont demandés aux freelances depuis 2019.
- * L'échantillon étant petit (25 à 50 réponses par an), on ne publie que des indicateurs
- * robustes (quartiles et médiane), et seulement à partir de minResult réponses.
+ * On publie les mêmes indicateurs que pour les salaires (moyenne, 10e percentile, médiane,
+ * 90e percentile), et seulement à partir de minResult réponses vu la taille de l'échantillon.
  */
 abstract class AbstractFreelanceTjmReport extends AbstractReport
 {
@@ -36,7 +36,7 @@ abstract class AbstractFreelanceTjmReport extends AbstractReport
     /**
      * @param list<int|float> $values
      *
-     * @return array{count: int, q1: int, median: int, q3: int}|null
+     * @return array{count: int, avg: int, per_10: int, median: int, per_90: int}|null
      */
     protected function computeStatistics(array $values): ?array
     {
@@ -48,9 +48,10 @@ abstract class AbstractFreelanceTjmReport extends AbstractReport
 
         return [
             'count' => \count($values),
-            'q1' => (int) round(self::percentile($values, 25)),
+            'avg' => (int) round(array_sum($values) / \count($values)),
+            'per_10' => (int) round(self::percentile($values, 10)),
             'median' => (int) round(self::percentile($values, 50)),
-            'q3' => (int) round(self::percentile($values, 75)),
+            'per_90' => (int) round(self::percentile($values, 90)),
         ];
     }
 

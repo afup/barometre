@@ -2,18 +2,20 @@
     <thead>
     <tr>
         <th>{{ "report.view.campaign" | trans }}</th>
-        <th data-graph-dash-style="shortdashdot">{{ "report.view.first_quartile" | trans }}</th>
-        <th>{{ "report.view.median" | trans }}</th>
-        <th data-graph-dash-style="dot">{{ "report.view.third_quartile" | trans }}</th>
+        <th>{{ "report.view.average" | trans }}</th>
+        <th data-graph-dash-style="shortdashdot">{{ "report.view.percentile_10" | trans }}</th>
+        <th data-graph-dash-style="longdash">{{ "report.view.median" | trans }}</th>
+        <th data-graph-dash-style="dot">{{ "report.view.percentile_90" | trans }}</th>
     </tr>
     </thead>
     <tbody>
     {% for year, result in results %}
         <tr>
             <td>{{ year }}</td>
-            <td>{{ result.q1 }}</td>
+            <td>{{ result.avg }}</td>
+            <td>{{ result.per_10 }}</td>
             <td>{{ result.median }}</td>
-            <td>{{ result.q3 }}</td>
+            <td>{{ result.per_90 }}</td>
         </tr>
     {% endfor %}
     </tbody>
@@ -22,8 +24,10 @@
     <thead>
     <tr>
         <th>{{ "report.view.campaign" | trans }}</th>
+        <th class="text-right">{{ "report.view.average" | trans }}</th>
+        <th class="text-right">{{ "report.view.percentile_10" | trans }}</th>
         <th class="text-right">{{ "report.view.median" | trans }}</th>
-        <th class="text-right">{{ "report.view.first_quartile" | trans }} – {{ "report.view.third_quartile" | trans }}</th>
+        <th class="text-right">{{ "report.view.percentile_90" | trans }}</th>
         <th class="text-right">{{ "report.view.response_number" | trans }}</th>
     </tr>
     </thead>
@@ -31,8 +35,10 @@
     {% for year, result in results %}
         <tr>
             <td>{{ year }}</td>
-            <td class="text-right">{{ result.median|number_format(0, ',', ' ') }} €</td>
-            <td class="text-right">{{ result.q1|number_format(0, ',', ' ') }} € – {{ result.q3|number_format(0, ',', ' ') }} €</td>
+            <td class="text-right">{{ result.avg|number_format(0, ',', ' ') }} €</td>
+            <td class="text-right">{{ result.per_10|number_format(0, ',', ' ') }} €</td>
+            <td class="text-right"><strong>{{ result.median|number_format(0, ',', ' ') }} €</strong></td>
+            <td class="text-right">{{ result.per_90|number_format(0, ',', ' ') }} €</td>
             <td class="text-right">{{ result.count }}</td>
         </tr>
     {% endfor %}

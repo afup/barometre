@@ -37,4 +37,29 @@ class FreelanceTjmReportTest extends TestCase
 
         AbstractFreelanceTjmReport::percentile([], 50);
     }
+
+    public function testStatisticsUseSameIndicatorsAsSalaries(): void
+    {
+        $report = new class(5) extends AbstractFreelanceTjmReport {
+            public function execute(): void
+            {
+            }
+
+            public function getName(): string
+            {
+                return 'test';
+            }
+
+            public function compute(array $values): ?array
+            {
+                return $this->computeStatistics($values);
+            }
+        };
+
+        $this->assertSame(
+            ['count' => 5, 'avg' => 520, 'per_10' => 440, 'median' => 500, 'per_90' => 600],
+            $report->compute([600, 400, 500, 500, 600]),
+        );
+        $this->assertNull($report->compute([500, 600]));
+    }
 }
