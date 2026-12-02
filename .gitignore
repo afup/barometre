@@ -33,6 +33,14 @@
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
+###> anciens artefacts Grunt/Bower (copies existantes) ###
+/node_modules/
+/public/assets/
+/assets/sass/vendor/
+/assets/sass/generated/
+/.sass-cache/
+###< anciens artefacts Grunt/Bower ###
+
 ###> symfony/asset-mapper ###
 /public/static/
 /assets/vendor/

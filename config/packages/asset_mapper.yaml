@@ -7,6 +7,8 @@ framework:
             - '*/assets/sass/_*.scss'
             - '*/assets/sass/**/_*.scss'
             - '*/assets/lib/**'
+            # Ancien dossier généré par Grunt/Bower, peut subsister dans les copies existantes
+            - '*/assets/sass/vendor/**'
         public_prefix: /static/
         missing_import_mode: strict
 
