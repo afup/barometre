@@ -13,10 +13,7 @@ module.exports = function(grunt) {
         nonull: true,
         src: [
           'node_modules/jquery/dist/jquery.js',
-          'node_modules/highcharts/highcharts.js',
-          'node_modules/highchartTable/jquery.highchartTable.js',
           'node_modules/d3/d3.v2.js',
-          'assets/js/charts.js',
           'assets/js/map.js'
         ],
         dest: 'var/cache/grunt/main.js'
@@ -43,7 +40,7 @@ module.exports = function(grunt) {
 
     watch: {
       js: {
-        files: ['assets/js/charts.js', 'assets/js/map.js'],
+        files: ['assets/js/map.js'],
         tasks: ['dev']
       },
       gruntfile: { files: ['Gruntfile.js'], tasks: ['dev']  }
@@ -53,7 +50,7 @@ module.exports = function(grunt) {
       options: {
         jshintrc: true
       },
-      src: ['assets/js/charts.js', 'assets/js/map.js']
+      src: ['assets/js/map.js']
     },
 
     shell: {
