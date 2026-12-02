@@ -1,9 +1,11 @@
-import Highcharts from 'highcharts';
-
-// Transforme les tableaux "table.highchart" en graphiques Highcharts.
-// Reprend le comportement de l'ancien plugin jQuery highchartTable pour les
-// attributs data-graph-* utilisés par les templates, puis les réglages propres
-// au baromètre (ex-charts.js).
+// Transforme les tableaux "table.highchart" en graphiques Apache ECharts.
+// Les options sont lues dans les attributs data-graph-* hérités de l'ancien
+// plugin jQuery highchartTable, puis complétées par les réglages propres au
+// baromètre (ex-charts.js).
+//
+// Les tableaux sont lus tout de suite, avant que le tri n'ajoute ses icônes
+// aux en-têtes ; la bibliothèque n'est chargée que sur les pages qui ont des
+// graphiques.
 
 const CHART_COLORS = {
     blue: '#4C6EAF',
@@ -32,31 +34,25 @@ const LEGACY_COLORS = {
 };
 
 const ALLOWED_GRAPH_TYPES = ['column', 'line', 'area', 'spline', 'pie'];
+const LINE_TYPES = ['line', 'spline', 'area'];
 
-Highcharts.setOptions({
-    chart: {
-        style: {fontFamily: 'inherit'},
-    },
-    xAxis: {
-        lineColor: CHART_COLORS.axis,
-        tickLength: 0,
-        labels: {style: {color: CHART_COLORS.muted, fontSize: '12px'}},
-    },
-    yAxis: {
-        gridLineColor: CHART_COLORS.grid,
-        labels: {style: {color: CHART_COLORS.muted, fontSize: '12px'}},
-    },
-    legend: {
-        itemStyle: {color: CHART_COLORS.text, fontWeight: 'normal', fontSize: '13px'},
-    },
-    tooltip: {
-        // Highcharts 12 utilise 0.8em par défaut, trop petit
-        style: {fontSize: '14px'},
-    },
-    plotOptions: {
-        column: {borderWidth: 1, borderColor: '#ffffff', pointPadding: 0.1},
-    },
-});
+// Pointillés des courbes (équivalents des dashStyle Highcharts, pour un trait de 2px)
+const DASH_STYLES = {
+    solid: 'solid',
+    dot: [2, 6],
+    dash: [8, 6],
+    longdash: [16, 6],
+    shortdash: [6, 2],
+    shortdot: [2, 2],
+    shortdashdot: [6, 2, 2, 2],
+    dashdot: [8, 6, 2, 6],
+    longdashdot: [16, 6, 2, 6],
+};
+
+// Symboles des points, dans l'ordre utilisé par Highcharts
+const LINE_SYMBOLS = ['circle', 'diamond', 'rect', 'triangle'];
+
+const CHART_HEIGHT = 400;
 
 // Lit un attribut data-* en le convertissant comme le faisait jQuery.data()
 // (nombres, booléens, JSON).
@@ -91,34 +87,58 @@ const data = (element, name) => {
 
 const modernColor = (color) => (typeof color === 'string' && LEGACY_COLORS[color.toLowerCase()]) || color;
 
-const isGraphInvertedTable = (table) => data(table, 'graph-inverted') == 1; // eslint-disable-line eqeqeq
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const iconHtml =(infos) => `<i class="icon ${infos.class}" style="font-size: ${infos.size}"></i> `;
+const formatNumber = (value) => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0}).format(value).replace(/[  ]/g, ' ');
 
-const buildConfig = (table, container) => {
-    const globalGraphType = data(table, 'graph-type');
-    if (!ALLOWED_GRAPH_TYPES.includes(globalGraphType)) {
+// Adresse de l'image d'une icône (.icon-xxx), telle que résolue par la feuille de style
+const iconUrl = (className) => {
+    const element = document.createElement('i');
+    element.className = `icon ${className}`;
+    element.style.position = 'absolute';
+    element.style.visibility = 'hidden';
+    document.body.append(element);
+    const style = getComputedStyle(element);
+    const mask = style.maskImage || style.webkitMaskImage || '';
+    element.remove();
+
+    const match = mask.match(/url\(["']?(.*?)["']?\)/);
+
+    return match ? match[1] : null;
+};
+
+// Largeur d'un texte, pour savoir si une étiquette tient dans une barre
+const measure = (() => {
+    const context = document.createElement('canvas').getContext('2d');
+
+    return (text, font) => {
+        context.font = font;
+
+        return context.measureText(text).width;
+    };
+})();
+
+// Lecture du tableau : séries, catégories et options
+const readTable = (table) => {
+    const graphType = data(table, 'graph-type');
+    if (!ALLOWED_GRAPH_TYPES.includes(graphType)) {
         throw new Error(`data-graph-type must be one of ${ALLOWED_GRAPH_TYPES.join(', ')}`);
     }
 
-    const stackingType = data(table, 'graph-stacking') || 'normal';
     const dataLabelsEnabled = data(table, 'graph-datalabels-enabled');
-    const isGraphInverted = data(table, 'graph-inverted') == 1; // eslint-disable-line eqeqeq
-
-    // Une série par colonne (hors première colonne et colonnes data-graph-skip)
     const columns = [];
     let skippedColumns = 0;
-    let graphIsStacked = false;
+    let stacked = false;
 
     table.querySelectorAll('thead th').forEach((th, indexTh) => {
-        let serieGraphType = data(th, 'graph-type');
-        if (!ALLOWED_GRAPH_TYPES.includes(serieGraphType)) {
-            serieGraphType = globalGraphType;
+        let serieType = data(th, 'graph-type');
+        if (!ALLOWED_GRAPH_TYPES.includes(serieType)) {
+            serieType = graphType;
         }
 
-        const stackGroup = data(th, 'graph-stack-group');
-        if (stackGroup) {
-            graphIsStacked = true;
+        const stack = data(th, 'graph-stack-group');
+        if (stack) {
+            stacked = true;
         }
 
         let serieDataLabelsEnabled = data(th, 'graph-datalabels-enabled');
@@ -132,44 +152,22 @@ const buildConfig = (table, container) => {
         }
 
         columns[indexTh] = {
-            label: th.textContent,
+            name: th.textContent.replace(/\s+/g, ' ').trim(),
             skip,
-            indexTd: indexTh - skippedColumns - 1,
-            color: data(th, 'graph-color'),
-            dashStyle: data(th, 'graph-dash-style') || 'solid',
+            indexSerie: indexTh - skippedColumns - 1,
+            type: serieType,
+            stack,
+            color: modernColor(data(th, 'graph-color')),
+            dashStyle: String(data(th, 'graph-dash-style') || 'solid').toLowerCase(),
             dataLabelsEnabled: serieDataLabelsEnabled == 1, // eslint-disable-line eqeqeq
             dataLabelsColor: data(th, 'graph-datalabels-color') || data(table, 'graph-datalabels-color'),
-            graphType: serieGraphType === 'column' && isGraphInverted ? 'bar' : serieGraphType,
-            stack: stackGroup,
         };
     });
 
-    const series = [];
-    columns.forEach((column, indexColumn) => {
-        if (indexColumn === 0 || column.skip) {
-            return;
-        }
+    const series = columns.slice(1).filter((column) => !column.skip).map((column) => ({...column, points: []}));
 
-        series.push({
-            name: column.label,
-            data: [],
-            type: column.graphType,
-            stack: column.stack,
-            color: column.color,
-            visible: true,
-            yAxis: 0,
-            dashStyle: column.dashStyle,
-            marker: {enabled: false},
-            dataLabels: {
-                enabled: column.dataLabelsEnabled,
-                color: column.dataLabelsColor,
-                align: data(table, 'graph-datalabels-align') || (globalGraphType === 'column' && isGraphInverted ? undefined : 'center'),
-            },
-        });
-    });
-
-    // Valeurs : une ligne du premier tbody par catégorie
-    const xValues = [];
+    // Une ligne du premier tbody par catégorie
+    const categories = [];
     const tbody = table.tBodies[0];
     Array.from(tbody ? tbody.rows : []).forEach((row) => {
         if (data(row, 'graph-skip')) {
@@ -178,335 +176,420 @@ const buildConfig = (table, container) => {
 
         row.querySelectorAll('td').forEach((td, indexTd) => {
             const column = columns[indexTd];
-            if (column.skip) {
+            if (!column || column.skip) {
                 return;
             }
 
             if (indexTd === 0) {
-                xValues.push(td.textContent);
+                categories.push(td.textContent.replace(/\s+/g, ' ').trim());
 
                 return;
             }
 
-            const rawValue = td.textContent;
-            const serie = series[column.indexTd];
+            const rawValue = td.textContent.trim();
+            const serie = series[column.indexSerie];
 
             if (rawValue.length === 0) {
-                serie.data.push(null);
+                serie.points.push(null);
 
                 return;
             }
 
             const name = data(td, 'graph-name');
-            const point = {
-                name: name !== undefined ? name : rawValue,
+            serie.points.push({
+                name: name !== undefined ? String(name) : rawValue,
                 y: Math.round(parseFloat(rawValue.replace(/\s/g, '').replace(/,/, '.')) * 100) / 100,
-                x: data(td, 'graph-x'),
-            };
-
-            if (column.graphType === 'pie' && data(td, 'graph-item-highlight')) {
-                point.sliced = 1;
-            }
-
-            const itemColor = data(td, 'graph-item-color');
-            if (itemColor !== undefined) {
-                point.color = itemColor;
-            }
-
-            serie.data.push(point);
+                color: modernColor(data(td, 'graph-item-color')),
+                highlight: !!data(td, 'graph-item-highlight'),
+            });
         });
     });
 
-    const colors = THEME_COLORS.map((color, index) => {
-        const tableColor = data(table, `graph-color-${index + 1}`);
-
-        return tableColor !== undefined ? tableColor : color;
-    });
-
     const caption = table.querySelector('caption');
-    const graphTitle = caption ? caption.textContent : '';
-    const lineWidth = data(table, 'graph-line-width') || 2;
 
     return {
-        colors,
-        chart: {
-            renderTo: container,
-            inverted: isGraphInverted,
-            marginTop: null,
-            marginRight: null,
-            marginBottom: null,
-            marginLeft: null,
-            spacingTop: 10,
-            height: null,
-        },
-        title: {text: graphTitle},
-        subtitle: {text: ''},
-        legend: {
-            enabled: data(table, 'graph-legend-disabled') != '1', // eslint-disable-line eqeqeq
-            layout: 'horizontal',
-            symbolWidth: 30,
-            x: 15,
-            y: 0,
-        },
-        xAxis: {
-            categories: xValues,
-            reversed: false,
-            opposite: false,
-            showLastLabel: true,
-            tickInterval: null,
-            labels: {
-                enabled: true,
-                style: {},
-            },
-            min: null,
-            max: null,
-            alternateGridColor: null,
-            title: {text: null},
-            gridLineWidth: 0,
-            gridLineDashStyle: 'ShortDot',
-            tickmarkPlacement: 'between',
-            lineWidth: 0,
-        },
-        yAxis: [{
-            title: {text: null},
-            max: null,
-            min: null,
-            reversed: false,
-            opposite: false,
-            tickInterval: null,
-            labels: {rotation: 0},
-            startOnTick: true,
-            endOnTick: true,
-            stackLabels: {enabled: false},
-        }],
-        tooltip: {
-            formatter() {
-                const xValue = xValues[this.point.x] !== undefined ? xValues[this.point.x] : this.point.x;
-                if (globalGraphType === 'pie') {
-                    return `<strong>${this.series.name}</strong><br />${xValue} : ${this.point.y}`;
-                }
+        graphType,
+        series,
+        categories,
+        stacked,
+        stacking: data(table, 'graph-stacking') || 'normal',
+        inverted: data(table, 'graph-inverted') == 1, // eslint-disable-line eqeqeq
+        title: caption ? caption.textContent.trim() : '',
+        legend: data(table, 'graph-legend-disabled') != '1', // eslint-disable-line eqeqeq
+        colors: THEME_COLORS.map((color, index) => modernColor(data(table, `graph-color-${index + 1}`)) || color),
+        groupPadding: data(table, 'graph-group-padding') || 0,
+        lineWidth: data(table, 'graph-line-width') || 2,
+        valueUnit: data(table, 'graph-value-unit'),
+        datalabelsFormat: data(table, 'graph-datalabels-format'),
+        tooltip: data(table, 'graph-tooltip-disabled') !== 1,
+        labelsAlign: data(table, 'graph-xaxis-labels-align'),
+        emoticon: table.classList.contains('highchart-emoticon'),
+        icons: data(table, 'icons') || {},
+        valueAndPercent: table.classList.contains('highchart-value-and-percent'),
+        distribution: table.classList.contains('abstract-distribution-evolution'),
+    };
+};
 
-                return `<strong>${this.series.name}</strong><br />${xValue} : ${this.point.name}`;
+// Les anciens formats Highcharts ("{point.series.name} : <br /> <b>{point.y}</b>")
+// convertis en texte enrichi ECharts.
+const legacyFormat = (format) => (params) => format
+    .replace(/<br\s*\/?>\s*/gi, '\n')
+    .replace(/\{point\.series\.name\}|\{series\.name\}/g, params.seriesName)
+    .replace(/\{point\.y\}|\{y\}/g, params.value)
+    .replace(/\{point\.name\}/g, params.name)
+    .replace(/<b>(.*?)<\/b>/gi, '{b|$1}')
+    .replace(/<[^>]+>/g, '');
+
+const tooltip = (table, formatter) => ({
+    show: table.tooltip,
+    trigger: 'item',
+    textStyle: {fontSize: 14, color: CHART_COLORS.text},
+    formatter,
+});
+
+const pieOption = (table) => {
+    const serie = table.series[0];
+    const total = serie.points.reduce((sum, point) => sum + ((point && point.y) || 0), 0);
+    const rich = {};
+    const iconKeys = Object.keys(table.icons);
+
+    if (table.emoticon) {
+        iconKeys.forEach((name, index) => {
+            const icon = table.icons[name];
+            const url = icon.class ? iconUrl(icon.class) : null;
+            if (url) {
+                const size = parseInt(icon.size, 10) || 16;
+                rich[`icon${index}`] = {width: size, height: size, backgroundColor: {image: url}};
+            }
+        });
+    }
+
+    return {
+        tooltip: tooltip(table, (params) => `<strong>${escapeHtml(params.seriesName)}</strong><br>${escapeHtml(params.name)} : ${escapeHtml(params.value)}`),
+        series: [{
+            type: 'pie',
+            name: serie.name,
+            radius: '66%',
+            center: ['50%', '50%'],
+            selectedMode: 'single',
+            selectedOffset: 12,
+            itemStyle: {borderColor: '#ffffff', borderWidth: 1},
+            label: {
+                show: serie.dataLabelsEnabled,
+                color: '#000000',
+                fontSize: 11,
+                fontWeight: 'bold',
+                overflow: 'none',
+                rich,
+                formatter(params) {
+                    const percent = total ? (100 * params.value / total).toFixed(2) : '0.00';
+
+                    if (table.valueAndPercent) {
+                        return `${params.name} : ${params.value} (${percent}%)`;
+                    }
+                    if (table.emoticon) {
+                        const index = iconKeys.indexOf(params.name);
+                        const icon = rich[`icon${index}`] ? `{icon${index}|} ` : '';
+
+                        return `${icon}${params.name} : ${percent}%`;
+                    }
+
+                    return params.name;
+                },
             },
+            labelLine: {length: 14, length2: 18},
+            emphasis: {scale: true, scaleSize: 4},
+            data: serie.points.filter(Boolean).map((point, index) => ({
+                name: point.name,
+                value: point.y,
+                selected: point.highlight,
+                itemStyle: {color: point.color || table.colors[index % table.colors.length]},
+            })),
+        }],
+    };
+};
+
+// Graphiques à axes : barres (verticales ou horizontales) et courbes
+const cartesianOption = (table) => {
+    const {graphType, inverted, categories} = table;
+    const isLine = LINE_TYPES.includes(graphType);
+    const percentStacking = table.stacked && table.stacking === 'percent';
+
+    // Totaux par catégorie pour l'empilement en pourcentage
+    const totals = categories.map((_, index) => table.series.reduce((sum, serie) => sum + ((serie.points[index] && serie.points[index].y) || 0), 0));
+
+    // Valeurs des courbes : salaires annuels en k€ par défaut,
+    // valeur exacte en euros avec data-graph-value-unit="euro" (ex. TJM)
+    const formatValue = table.valueUnit === 'euro'
+        ? (value) => `${formatNumber(value)} €`
+        : (value) => `${Math.round(value / 1000)} k€`;
+
+    const series = table.series.map((serie, index) => {
+        const type = LINE_TYPES.includes(serie.type) ? 'line' : 'bar';
+
+        const option = {
+            type,
+            name: serie.name,
+            data: serie.points.map((point, pointIndex) => {
+                if (!point) {
+                    return null;
+                }
+                const value = percentStacking ? (totals[pointIndex] ? 100 * point.y / totals[pointIndex] : 0) : point.y;
+
+                return {value, point, itemStyle: point.color ? {color: point.color} : undefined};
+            }),
+            stack: table.stacked && serie.stack ? `stack${serie.stack}` : undefined,
+            color: serie.color || table.colors[index % table.colors.length],
+            label: {
+                show: serie.dataLabelsEnabled,
+                color: serie.dataLabelsColor || CHART_COLORS.text,
+                position: type === 'bar' && table.stacked ? 'inside' : 'top',
+                fontSize: 11,
+                fontWeight: 'bold',
+            },
+        };
+
+        if (type === 'bar') {
+            option.itemStyle = {borderColor: '#ffffff', borderWidth: 1};
+            // Équivalents des groupPadding / pointPadding (0.1) de Highcharts
+            const grouped = !table.stacked && table.series.length > 1;
+            option.barCategoryGap = grouped
+                ? `${Math.round(100 * 2 * table.groupPadding) || 10}%`
+                : `${Math.round(100 * (1 - (1 - 2 * table.groupPadding) * 0.8))}%`;
+            option.barGap = grouped ? '10%' : '25%';
+        } else {
+            option.lineStyle = {width: table.lineWidth, type: DASH_STYLES[serie.dashStyle] || 'solid'};
+            option.symbol = LINE_SYMBOLS[index % LINE_SYMBOLS.length];
+            option.symbolSize = 8;
+            option.smooth = serie.type === 'spline';
+            if (serie.type === 'area') {
+                option.areaStyle = {opacity: 0.75};
+            }
+            // Seule la dernière valeur de chaque courbe est affichée, en couleur
+            option.label = {show: false};
+            option.labelLayout = {hideOverlap: true};
+            option.endLabel = {
+                show: true,
+                distance: 8,
+                fontSize: 12,
+                fontWeight: 'bold',
+                color: 'inherit',
+                formatter: (params) => formatValue(params.value),
+            };
+        }
+
+        // Répartition en pourcentage : étiquettes à partir de 5 %
+        if (table.distribution) {
+            option.label = {
+                show: true,
+                position: 'inside',
+                color: '#ffffff',
+                fontSize: 12,
+                fontWeight: 'bold',
+                formatter: (params) => (params.value < 5 ? '' : `${params.value.toFixed(1)} %`),
+            };
+        }
+
+        if (table.datalabelsFormat) {
+            option.label = {
+                ...option.label,
+                show: true,
+                position: 'inside',
+                lineHeight: 14,
+                formatter: legacyFormat(table.datalabelsFormat),
+                rich: {b: {fontWeight: 'bold', color: option.label.color, fontSize: 11}},
+            };
+        }
+
+        return option;
+    });
+
+    // Dans une pile, la première série est en haut, comme avant
+    if (table.stacked) {
+        series.reverse();
+    }
+
+    const categoryAxis = {
+        type: 'category',
+        data: categories,
+        inverse: inverted,
+        axisLine: {lineStyle: {color: CHART_COLORS.axis}},
+        axisTick: {show: false},
+        axisLabel: {
+            color: CHART_COLORS.muted,
+            fontSize: 12,
+            interval: 0,
+            ...(inverted ? {width: 260, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
         },
-        credits: {enabled: false},
-        plotOptions: {
-            line: {
-                dataLabels: {enabled: true},
-                lineWidth,
-            },
-            area: {
-                lineWidth,
-                shadow: true,
-                fillOpacity: 0.75,
-            },
-            pie: {
-                allowPointSelect: true,
-                dataLabels: {enabled: true},
-                showInLegend: false,
-                size: '80%',
-            },
-            series: {
-                animation: false,
-                stickyTracking: false,
-                stacking: graphIsStacked ? stackingType : null,
-                groupPadding: data(table, 'graph-group-padding') || 0,
-            },
+    };
+
+    const valueAxis = {
+        type: 'value',
+        scale: isLine,
+        max: percentStacking ? 100 : undefined,
+        splitLine: {lineStyle: {color: CHART_COLORS.grid}},
+        axisLabel: {
+            color: CHART_COLORS.muted,
+            fontSize: 12,
+            formatter: isLine ? formatValue : (value) => (value >= 10000 ? `${value / 1000}k` : value),
         },
+    };
+
+    return {
+        tooltip: tooltip(table, (params) => {
+            const point = params.data && params.data.point;
+
+            return `<strong>${escapeHtml(params.seriesName)}</strong><br>${escapeHtml(categories[params.dataIndex])} : ${escapeHtml(point ? point.name : params.value)}`;
+        }),
+        grid: {left: 10, right: isLine ? 70 : 20, top: 20, bottom: table.legend ? 15 + 25 * table.legendRows : 15, containLabel: true},
+        xAxis: inverted ? valueAxis : categoryAxis,
+        yAxis: inverted ? categoryAxis : valueAxis,
         series,
     };
 };
 
-// Réglages propres au baromètre, appliqués avant le rendu
-const customize = (table, config) => {
-    const graphType = data(table, 'graph-type');
+// Comptages simples : part et nombre de réponses sur chaque barre, en blanc
+// dans la barre, ou en sombre à côté quand la barre est trop petite.
+const isSingleCount = (table) => table.graphType === 'column'
+    && !table.stacked
+    && table.series.length === 1
+    && table.series[0].name === 'Nombre de réponses'
+    && !table.datalabelsFormat
+    && !table.emoticon;
 
-    config.series.forEach((serie) => {
-        serie.color = modernColor(serie.color);
-        serie.data.forEach((point) => {
-            if (point && point.color) {
-                point.color = modernColor(point.color);
-            }
-        });
-    });
+const countLabels = (table, chart) => {
+    const serie = table.series[0];
+    const total = serie.points.reduce((sum, point) => sum + ((point && point.y) || 0), 0);
+    // Beaucoup de barres (ex. âge) : l'étiquette est écrite verticalement
+    const vertical = !table.inverted && table.categories.length > 12;
+    const fontSize = vertical ? 11 : 12;
+    const font = `${fontSize}px ${getComputedStyle(chart.getDom()).fontFamily}`;
+    // Sur deux lignes pour tenir dans la largeur d'une barre verticale
+    const lines = (point) => {
+        const percent = `${Math.round(100 * point.y / total)} %`;
 
-    if (table.classList.contains('highchart-emoticon')) {
-        const icons = data(table, 'icons');
+        return table.inverted || vertical ? [`${percent}  (${point.y})`] : [percent, `(${point.y})`];
+    };
 
-        if (graphType !== 'column') {
-            config.plotOptions.series = {
-                dataLabels: {
-                    useHTML: true,
-                    formatter() {
-                        const label = `<b>${this.point.name}</b> : ${this.percentage.toFixed(2)}%`;
+    const update = () => {
+        const toPixel = (category, value) => chart.convertToPixel({seriesIndex: 0}, table.inverted ? [value, category] : [category, value]);
+        const first = toPixel(0, 0);
+        const second = toPixel(1, 0);
+        const bandWidth = first && second ? Math.abs(table.inverted ? second[1] - first[1] : second[0] - first[0]) * 0.8 : Infinity;
 
-                        return icons[this.point.name] === undefined ? label : iconHtml(icons[this.point.name]) + label;
-                    },
-                },
-            };
-        } else {
-            config.xAxis.labels.useHTML = true;
-            config.xAxis.labels.formatter = function () {
-                const value = this.value.trim();
-
-                return icons[value] === undefined ? value : iconHtml(icons[value]) + value;
-            };
-        }
-    }
-
-    if (table.classList.contains('highchart-value-and-percent')) {
-        config.plotOptions.series = {
-            dataLabels: {
-                useHTML: true,
-                formatter() {
-                    return `<b>${this.point.name}</b> : ${this.y} (${this.percentage.toFixed(2)}%)`;
-                },
-            },
-        };
-    }
-
-    if (table.classList.contains('abstract-distribution-evolution')) {
-        config.plotOptions.series.dataLabels = {
-            useHTML: true,
-            formatter() {
-                if (this.percentage === undefined || this.percentage < 5) {
-                    return undefined;
-                }
-
-                return `${this.percentage.toFixed(1)} %`;
-            },
-            style: {fontSize: '12px', fontWeight: 'bold', textOutline: 'none'},
-        };
-    }
-
-    if (graphType === 'line') {
-        // Par défaut les courbes sont des salaires annuels, affichés en k€.
-        // data-graph-value-unit="euro" affiche la valeur exacte en euros (ex. TJM).
-        const formatValue = data(table, 'graph-value-unit') === 'euro'
-            ? (value) => `${Highcharts.numberFormat(value, 0, ',', ' ')} €`
-            : (value) => `${Math.round(value / 1000)} k€`;
-
-        config.series.forEach((serie) => {
-            serie.lineWidth = 2;
-            serie.marker = {enabled: true, radius: 4};
-            // Seule la dernière valeur de chaque courbe est affichée, en couleur
-            serie.dataLabels = {
-                enabled: true,
-                align: 'left',
-                x: 6,
-                verticalAlign: 'middle',
-                style: {fontSize: '12px', fontWeight: 'bold', textOutline: 'none'},
-                formatter() {
-                    if (this.point.index !== this.series.points.length - 1) {
-                        return null;
-                    }
-
-                    return `<span style="color: ${this.series.color}">${formatValue(this.y)}</span>`;
-                },
-            };
-        });
-        config.yAxis.forEach((axis) => {
-            axis.labels = axis.labels || {};
-            axis.labels.formatter = function () {
-                return formatValue(this.value);
-            };
-        });
-        config.chart.marginRight = 60;
-    }
-
-    // Comptages simples : on affiche la part et le nombre de réponses au bout de chaque barre
-    const isSingleCountColumn = graphType === 'column'
-        && !config.plotOptions.series.stacking
-        && config.series.length === 1
-        && config.series[0].name.trim() === 'Nombre de réponses';
-    if (isSingleCountColumn && !data(table, 'graph-datalabels-format') && !table.classList.contains('highchart-emoticon')) {
-        const total = config.series[0].data.reduce((sum, point) => sum + ((point && point.y) || 0), 0);
-        // Beaucoup de barres (ex. âge) : l'étiquette est plus large que la barre,
-        // on l'écrit verticalement.
-        const vertical = !isGraphInvertedTable(table) && config.xAxis.categories.length > 12;
-
-        // Étiquette en blanc dans le haut de la barre, ou au-dessus en sombre
-        // quand la barre est trop petite pour la contenir.
-        const labelInside = {inside: true, color: '#ffffff', y: vertical ? 6 : 4};
-        const labelOutside = {inside: false, color: CHART_COLORS.text, y: vertical ? -4 : 0};
-
-        config.series[0].dataLabels = {
-            enabled: true,
-            ...labelInside,
-            verticalAlign: 'top',
-            align: vertical ? 'right' : 'center',
-            rotation: vertical ? -90 : 0,
-            crop: false,
-            overflow: 'allow',
-            allowOverlap: vertical,
-            style: {fontSize: vertical ? '11px' : '12px', fontWeight: 'normal', textOutline: 'none'},
-            formatter() {
-                const percent = `${Math.round(100 * this.y / total)} %`;
-
-                // Sur deux lignes pour tenir dans la largeur d'une barre
-                return vertical ? `${percent}  (${this.y})` : `${percent}<br>(${this.y})`;
-            },
-        };
-
-        const fits = (point) => {
-            const label = point.dataLabel;
-            const shape = point.shapeArgs;
-            if (!label || !shape) {
-                return true;
+        const points = serie.points.map((point, index) => {
+            if (!point) {
+                return null;
             }
 
-            return vertical
-                ? label.width + 8 <= shape.height
-                : label.height + 4 <= shape.height && label.width <= shape.width;
-        };
+            const start = toPixel(index, 0);
+            const end = toPixel(index, point.y);
+            const length = Math.abs(table.inverted ? end[0] - start[0] : end[1] - start[1]);
+            const textWidth = Math.max(...lines(point).map((line) => measure(line, font)));
 
-        config.chart.events = {
-            render() {
-                let changed = false;
-                this.series[0].points.forEach((point) => {
-                    const inside = fits(point);
-                    const current = point.options.dataLabels ? point.options.dataLabels.inside : true;
-                    if (inside !== (current !== false)) {
-                        const outside = vertical
-                            ? {...labelOutside, align: 'left', verticalAlign: 'bottom'}
-                            : {...labelOutside, verticalAlign: 'bottom'};
-                        point.update({dataLabels: inside ? {...labelInside, align: vertical ? 'right' : 'center', verticalAlign: 'top'} : outside}, false);
-                        changed = true;
-                    }
-                });
-                if (changed) {
-                    this.redraw(false);
-                }
-            },
-        };
+            let fits;
+            if (table.inverted || vertical) {
+                fits = textWidth + 12 <= length;
+            } else {
+                fits = lines(point).length * 15 + 6 <= length && textWidth + 4 <= bandWidth;
+            }
 
-        // Laisse la place aux étiquettes placées au-dessus des petites barres
-        config.yAxis[0].maxPadding = vertical ? 0.15 : 0.1;
-    }
+            let position = fits ? 'insideTop' : 'top';
+            if (table.inverted) {
+                position = fits ? 'insideRight' : 'right';
+            }
 
-    if (data(table, 'graph-datalabels-format')) {
-        config.plotOptions.series.dataLabels = {
-            useHTML: true,
-            format: data(table, 'graph-datalabels-format'),
-        };
-    }
+            return {
+                value: point.y,
+                point,
+                label: {
+                    show: true,
+                    position,
+                    color: fits ? '#ffffff' : CHART_COLORS.text,
+                    rotate: vertical ? 90 : 0,
+                    align: vertical ? (fits ? 'right' : 'left') : undefined,
+                    verticalAlign: vertical ? 'middle' : undefined,
+                    distance: 5,
+                    fontSize,
+                    fontWeight: 'normal',
+                    lineHeight: 15,
+                    formatter: () => lines(point).join('\n'),
+                },
+            };
+        });
 
-    if (data(table, 'graph-tooltip-disabled') === 1) {
-        config.tooltip = {enabled: false};
-    }
+        chart.setOption({series: [{data: points}]});
+    };
 
-    const align = data(table, 'graph-xaxis-labels-align');
-    if (align !== undefined) {
-        config.xAxis.labels.align = align;
-    }
+    // Laisse la place aux étiquettes placées au-dessus ou à côté des petites barres
+    const padding = {boundaryGap: [0, table.inverted || vertical ? '15%' : '10%']};
+    chart.setOption(table.inverted ? {xAxis: padding} : {yAxis: padding});
+    update();
+
+    return update;
 };
 
-document.querySelectorAll('table.highchart').forEach((table) => {
+const render = (echarts, container, table) => {
+    const chart = echarts.init(container, null, {renderer: 'svg'});
+    const font = `13px ${getComputedStyle(container).fontFamily}`;
+
+    // Largeur disponible pour une étiquette de catégorie
+    table.bandWidth = Math.max(40, container.clientWidth / Math.max(1, table.categories.length) - 8);
+    // Nombre de lignes de la légende, pour lui laisser la place sous le graphique
+    let rows = 1;
+    let rowWidth = 0;
+    table.series.forEach((serie) => {
+        const width = 30 + 5 + measure(serie.name, font) + 20;
+        if (rowWidth + width > container.clientWidth - 20 && rowWidth > 0) {
+            rows += 1;
+            rowWidth = 0;
+        }
+        rowWidth += width;
+    });
+    table.legendRows = rows;
+
+    const option = table.graphType === 'pie' ? pieOption(table) : cartesianOption(table);
+
+    chart.setOption({
+        animation: false,
+        color: table.colors,
+        textStyle: {fontFamily: getComputedStyle(container).fontFamily},
+        title: table.title ? {text: table.title, left: 'center'} : undefined,
+        legend: {
+            show: table.legend && table.graphType !== 'pie',
+            bottom: 0,
+            itemGap: 20,
+            itemWidth: 30,
+            itemHeight: 10,
+            textStyle: {color: CHART_COLORS.text, fontSize: 13},
+            // Dans l'ordre des colonnes du tableau, même quand la pile est inversée
+            data: table.series.map((serie) => ({name: serie.name, icon: LINE_TYPES.includes(serie.type) ? undefined : 'circle'})),
+        },
+        ...option,
+    });
+
+    const refresh = isSingleCount(table) ? countLabels(table, chart) : null;
+
+    new ResizeObserver(() => {
+        chart.resize();
+        if (refresh) {
+            refresh();
+        }
+    }).observe(container);
+};
+
+const charts = Array.from(document.querySelectorAll('table.highchart')).map((table) => {
     // Le graphique est placé juste avant le tableau (data-graph-container-before="1")
     const container = document.createElement('div');
+    container.className = 'table-chart';
+    container.style.height = `${CHART_HEIGHT}px`;
     table.before(container);
 
-    const config = buildConfig(table, container);
-    customize(table, config);
-    Highcharts.chart(config);
+    return {container, table: readTable(table)};
 });
+
+if (charts.length > 0) {
+    import('echarts').then((echarts) => {
+        charts.forEach(({container, table}) => render(echarts, container, table));
+    });
+}
