@@ -49,12 +49,9 @@ class FreelanceTjmEvolutionReport extends AbstractFreelanceTjmReport implements 
         return 'freelance_tjm_evolution';
     }
 
-    /**
-     * Rapport enfant uniquement : n'apparaît pas dans le menu.
-     */
-    public function getWeight(): ?int
+    public function getWeight(): int
     {
-        return null;
+        return 99;
     }
 
     public function alterRequest(Request $request)

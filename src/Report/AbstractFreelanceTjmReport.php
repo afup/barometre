@@ -78,20 +78,4 @@ abstract class AbstractFreelanceTjmReport extends AbstractReport
 
         return $sortedValues[$lower] + ($rank - $lower) * ($sortedValues[$upper] - $sortedValues[$lower]);
     }
-
-    /**
-     * @param list<int|float|null> $values
-     */
-    protected static function median(array $values): ?int
-    {
-        $values = array_values(array_filter($values, static fn ($value) => null !== $value && $value > 0));
-
-        if ([] === $values) {
-            return null;
-        }
-
-        sort($values);
-
-        return (int) round(self::percentile($values, 50));
-    }
 }

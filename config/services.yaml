@@ -173,11 +173,6 @@ services:
 
     App\Report\FreelanceTjmEvolutionReport:
         arguments: ['@App\RequestModifier\RequestModifierCollection', '%minResult%']
-
-    App\Report\FreelanceTjmReport:
-        parent: App\Report\AbstractReport
-        calls:
-            - setChildReports: [ [ '@App\Report\FreelanceTjmEvolutionReport' ] ]
         tags: ['barometre.report']
 
     App\Report\CompanyDepartmentReport:
