@@ -180,6 +180,15 @@
         }
     }
 
+    /* Interrupteur du mode daltonien des graphiques (ajouté par table-chart.js) */
+    .colorblind-toggle {
+        @apply mb-2 flex cursor-pointer items-center justify-end gap-2 text-sm text-neutre-700;
+
+        input {
+            @apply size-4 accent-afup-500;
+        }
+    }
+
     /* Images des pages de résultats annuels */
     .report-image {
         @apply mx-auto my-4 max-w-full;

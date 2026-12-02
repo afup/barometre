@@ -35,6 +35,20 @@ const LEGACY_COLORS = {
     '#89a54e': CHART_COLORS.lightBlue,
 };
 
+// Mode daltonien : palette d'Okabe et Ito, distinguable avec toutes les formes
+// de daltonisme, complétée par des motifs sur les barres et les parts.
+const COLORBLIND_COLORS = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00', '#F0E442', '#000000'];
+// Couleurs qui portent un sens (rouge = insatisfait, vert = satisfait) :
+// remplacées par une échelle orange / bleu, qui garde l'ordre.
+const COLORBLIND_SEMANTIC = {
+    '#550000': '#D55E00',
+    '#b73030': '#E69F00',
+    '#e55039': '#D55E00',
+    '#259433': '#56B4E9',
+    '#008110': '#0072B2',
+};
+const COLORBLIND_STORAGE_KEY = 'barometre-colorblind';
+
 const ALLOWED_GRAPH_TYPES = ['column', 'line', 'area', 'spline', 'pie'];
 const LINE_TYPES = ['line', 'spline', 'area'];
 
@@ -85,6 +99,37 @@ const data = (element, name) => {
     }
 
     return value;
+};
+
+// Couleur d'une série ou d'une part : celle du template, sauf en mode daltonien
+const paletteColor = (table, index, color) => {
+    if (table.colorblind) {
+        const original = String(color || '').toLowerCase();
+        if (COLORBLIND_SEMANTIC[original]) {
+            return COLORBLIND_SEMANTIC[original];
+        }
+        // Les gris ("Non précisé", "Autre") restent gris
+        if (/^#([0-9a-f])\1\1$|^#([0-9a-f]{2})\2\2$/.test(original)) {
+            return original;
+        }
+
+        return COLORBLIND_COLORS[index % COLORBLIND_COLORS.length];
+    }
+
+    return color || table.colors[index % table.colors.length];
+};
+
+// En mode daltonien, les étiquettes blanches passent en noir sur un fond blanc,
+// lisible sur toutes les couleurs et les motifs (dont le jaune et le bleu ciel).
+const isWhite = (color) => ['#fff', '#ffffff', 'white'].includes(String(color).toLowerCase());
+const readableLabel = (table, label) => {
+    if (!table.colorblind || !label || !isWhite(label.color)) {
+        return label;
+    }
+
+    const box = {color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.85)', padding: [1, 3], borderRadius: 2};
+
+    return {...label, ...box, rich: label.rich ? {b: {...label.rich.b, color: '#000000'}} : undefined};
 };
 
 const modernColor = (color) => (typeof color === 'string' && LEGACY_COLORS[color.toLowerCase()]) || color;
@@ -305,7 +350,7 @@ const pieOption = (table) => {
                 name: point.name,
                 value: point.y,
                 selected: point.highlight,
-                itemStyle: {color: point.color || table.colors[index % table.colors.length]},
+                itemStyle: {color: paletteColor(table, index, point.color)},
             })),
         }],
     };
@@ -338,10 +383,10 @@ const cartesianOption = (table) => {
                 }
                 const value = percentStacking ? (totals[pointIndex] ? 100 * point.y / totals[pointIndex] : 0) : point.y;
 
-                return {value, point, itemStyle: point.color ? {color: point.color} : undefined};
+                return {value, point, itemStyle: point.color ? {color: paletteColor(table, pointIndex, point.color)} : undefined};
             }),
             stack: table.stacked && serie.stack ? `stack${serie.stack}` : undefined,
-            color: serie.color || table.colors[index % table.colors.length],
+            color: paletteColor(table, index, serie.color),
             label: {
                 show: serie.dataLabelsEnabled,
                 color: serie.dataLabelsColor || CHART_COLORS.text,
@@ -504,7 +549,7 @@ const countLabels = (table, chart) => {
             return {
                 value: point.y,
                 point,
-                label: {
+                label: readableLabel(table, {
                     show: true,
                     position,
                     color: fits ? '#ffffff' : CHART_COLORS.text,
@@ -516,7 +561,7 @@ const countLabels = (table, chart) => {
                     fontWeight: 'normal',
                     lineHeight: 15,
                     formatter: () => lines(point).join('\n'),
-                },
+                }),
             };
         });
 
@@ -531,8 +576,8 @@ const countLabels = (table, chart) => {
     return update;
 };
 
-const render = (echarts, container, table) => {
-    const chart = echarts.init(container, null, {renderer: 'svg'});
+const draw = (chart, table) => {
+    const container = chart.getDom();
     const font = `13px ${getComputedStyle(container).fontFamily}`;
 
     // Largeur disponible pour une étiquette de catégorie
@@ -551,10 +596,20 @@ const render = (echarts, container, table) => {
     table.legendRows = rows;
 
     const option = table.graphType === 'pie' ? pieOption(table) : cartesianOption(table);
+    option.series.forEach((serie) => {
+        serie.label = readableLabel(table, serie.label);
+        // Une seule couleur à distinguer : pas besoin de motif
+        if (serie.type !== 'pie' && option.series.length === 1) {
+            serie.itemStyle = {...serie.itemStyle, decal: {symbol: 'none'}};
+        }
+    });
 
+    chart.clear();
     chart.setOption({
         animation: false,
-        color: table.colors,
+        color: table.colorblind ? COLORBLIND_COLORS : table.colors,
+        // Description pour les lecteurs d'écran, et motifs en mode daltonien
+        aria: {enabled: true, decal: {show: table.colorblind}},
         textStyle: {fontFamily: getComputedStyle(container).fontFamily},
         title: table.title ? {text: table.title, left: 'center'} : undefined,
         legend: {
@@ -570,7 +625,12 @@ const render = (echarts, container, table) => {
         ...option,
     });
 
-    const refresh = isSingleCount(table) ? countLabels(table, chart) : null;
+    return isSingleCount(table) ? countLabels(table, chart) : null;
+};
+
+const render = (echarts, container, table) => {
+    const chart = echarts.init(container, null, {renderer: 'svg'});
+    let refresh = draw(chart, table);
 
     new ResizeObserver(() => {
         chart.resize();
@@ -578,6 +638,45 @@ const render = (echarts, container, table) => {
             refresh();
         }
     }).observe(container);
+
+    return {
+        redraw() {
+            refresh = draw(chart, table);
+        },
+    };
+};
+
+const storage = {
+    get() {
+        try {
+            return localStorage.getItem(COLORBLIND_STORAGE_KEY) === '1';
+        } catch {
+            return false;
+        }
+    },
+    set(enabled) {
+        try {
+            localStorage.setItem(COLORBLIND_STORAGE_KEY, enabled ? '1' : '0');
+        } catch {
+            // Stockage indisponible (navigation privée) : le choix vaut pour la page
+        }
+    },
+};
+
+// Interrupteur "Couleurs adaptées au daltonisme", placé avant le premier graphique
+const colorblindToggle = (container, onChange) => {
+    const label = document.createElement('label');
+    label.className = 'colorblind-toggle';
+    label.innerHTML = '<input type="checkbox" role="switch"> <span>Couleurs adaptées au daltonisme</span>';
+    const input = label.querySelector('input');
+    input.checked = storage.get();
+    input.addEventListener('change', () => {
+        storage.set(input.checked);
+        onChange(input.checked);
+    });
+    container.before(label);
+
+    return input.checked;
 };
 
 const charts = Array.from(document.querySelectorAll('table.highchart')).map((table) => {
@@ -591,7 +690,18 @@ const charts = Array.from(document.querySelectorAll('table.highchart')).map((tab
 });
 
 if (charts.length > 0) {
+    let rendered = [];
+    const colorblind = colorblindToggle(charts[0].container, (enabled) => {
+        charts.forEach(({table}) => {
+            table.colorblind = enabled;
+        });
+        rendered.forEach((chart) => chart.redraw());
+    });
+    charts.forEach(({table}) => {
+        table.colorblind = colorblind;
+    });
+
     import('echarts').then((echarts) => {
-        charts.forEach(({container, table}) => render(echarts, container, table));
+        rendered = charts.map(({container, table}) => render(echarts, container, table));
     });
 }
