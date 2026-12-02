@@ -49,6 +49,10 @@ Highcharts.setOptions({
     legend: {
         itemStyle: {color: CHART_COLORS.text, fontWeight: 'normal', fontSize: '13px'},
     },
+    tooltip: {
+        // Highcharts 12 utilise 0.8em par défaut, trop petit
+        style: {fontSize: '14px'},
+    },
     plotOptions: {
         column: {borderWidth: 1, borderColor: '#ffffff', pointPadding: 0.1},
     },
