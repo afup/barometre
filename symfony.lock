@@ -2,32 +2,14 @@
     "agallou/departements": {
         "version": "v0.1.0"
     },
-    "agallou/grunt-hash-assets-bundle": {
-        "version": "v0.1.0"
-    },
     "agallou/regions": {
         "version": "v0.2.0"
     },
     "atoum/atoum": {
         "version": "4.0.3"
     },
-    "doctrine/annotations": {
-        "version": "2.0",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "1.10",
-            "ref": "64d8583af5ea57b7afa4aba4b159907f3a148b05"
-        }
-    },
-    "doctrine/cache": {
-        "version": "2.1.1"
-    },
     "doctrine/collections": {
         "version": "1.6.8"
-    },
-    "doctrine/common": {
-        "version": "3.2.1"
     },
     "doctrine/data-fixtures": {
         "version": "1.5.1"
@@ -116,17 +98,11 @@
             ".php-cs-fixer.dist.php"
         ]
     },
-    "friendsofphp/proxy-manager-lts": {
-        "version": "v1.0.5"
-    },
     "knplabs/knp-menu": {
         "version": "v3.3.0"
     },
     "knplabs/knp-menu-bundle": {
         "version": "v3.2.0"
-    },
-    "laminas/laminas-code": {
-        "version": "4.5.1"
     },
     "myclabs/deep-copy": {
         "version": "1.10.2"
@@ -345,16 +321,10 @@
     "symfony/polyfill-php73": {
         "version": "v1.24.0"
     },
-    "symfony/polyfill-php80": {
-        "version": "v1.24.0"
-    },
     "symfony/property-access": {
         "version": "v5.4.2"
     },
     "symfony/property-info": {
-        "version": "v5.4.2"
-    },
-    "symfony/proxy-manager-bridge": {
         "version": "v5.4.2"
     },
     "symfony/routing": {

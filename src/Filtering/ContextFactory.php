@@ -18,7 +18,7 @@ class ContextFactory
             return $context;
         }
 
-        foreach ($request->get('filter', []) as $key => $parameter) {
+        foreach ($request->query->all('filter') as $key => $parameter) {
             if ('submit' === $key) {
                 continue;
             }

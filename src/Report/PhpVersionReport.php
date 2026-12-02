@@ -14,7 +14,7 @@ class PhpVersionReport extends AbstractReport
         $this->queryBuilder
             ->select('response.phpVersion')
             ->addSelect('COUNT(response.id) as nbResponse')
-            ->add('where', 'response.phpVersion is not null')
+            ->where('response.phpVersion is not null')
             ->having('nbResponse >= :minResult')
             ->setParameter('minResult', $this->minResult)
             ->groupBy('response.phpVersion');

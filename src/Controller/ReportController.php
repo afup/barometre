@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class ReportController extends AbstractController
 {
@@ -23,6 +23,17 @@ class ReportController extends AbstractController
         $manager->handleRequest($masterRequest);
 
         $report = $manager->getReport($reportName);
+
+        // Un rapport d'évolution affiché seul porte sur toutes les campagnes,
+        // comme lorsqu'il est affiché en sous-rapport.
+        if ($report instanceof AlterableReportInterface) {
+            $alteredRequest = clone $masterRequest;
+            $report->alterRequest($alteredRequest);
+
+            $manager = $this->getManager();
+            $manager->handleRequest($alteredRequest);
+            $report = $manager->getReport($reportName);
+        }
 
         $report->execute();
 

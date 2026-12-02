@@ -7,7 +7,7 @@ namespace App\Filter;
 use agallou\Departements\Collection as Departments;
 use agallou\Regions\Collection as Regions;
 use App\Form\Type\Select2MultipleFilterType;
-use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Symfony\Component\Form\FormBuilderInterface;
 
@@ -70,7 +70,7 @@ class DepartmentFilter implements FilterInterface
 
         if (\count($codes)) {
             $queryBuilder
-                ->setParameter('department', $codes, Connection::PARAM_STR_ARRAY)
+                ->setParameter('department', $codes, ArrayParameterType::STRING)
                 ->andWhere('response.companyDepartment IN(:department)')
             ;
         }

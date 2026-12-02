@@ -26,7 +26,7 @@ class CampaignFilter implements FilterInterface
             'query_builder' => static function (EntityRepository $repository) {
                 return $repository
                     ->createQueryBuilder('campaign')
-                    ->orderBy('campaign.name', 'ASC');
+                    ->orderBy('campaign.name');
             },
         ]);
     }
