@@ -510,8 +510,8 @@
                 <source>report.view.contract_work_duration</source>
                 <target>Durée de travail contractuelle</target>
             </trans-unit>
-            <trans-unit id="report.freelance_tjm_evolution.label">
-                <source>report.freelance_tjm_evolution.label</source>
+            <trans-unit id="report.freelance_tjm.label">
+                <source>report.freelance_tjm.label</source>
                 <target>Évolution du TJM des freelances</target>
             </trans-unit>
             <trans-unit id="report.view.campaign">

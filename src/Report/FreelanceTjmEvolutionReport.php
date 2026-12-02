@@ -46,7 +46,7 @@ class FreelanceTjmEvolutionReport extends AbstractFreelanceTjmReport implements 
 
     public function getName()
     {
-        return 'freelance_tjm_evolution';
+        return 'freelance_tjm';
     }
 
     public function getWeight(): int
