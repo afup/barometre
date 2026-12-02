@@ -17,6 +17,7 @@
         "knplabs/knp-menu-bundle": "^3.8",
         "symfony/apache-pack": "^1.0",
         "symfony/asset": "^8.2",
+        "symfony/asset-mapper": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dotenv": "^8.2",
         "symfony/flex": "^1.17|^2",
@@ -60,7 +61,8 @@
     "scripts": {
         "auto-scripts": {
             "cache:clear": "symfony-cmd",
-            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+            "assets:install %PUBLIC_DIR%": "symfony-cmd",
+            "importmap:install": "symfony-cmd"
         },
         "post-install-cmd": [
             "@auto-scripts"
