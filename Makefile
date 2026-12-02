@@ -4,7 +4,7 @@ CURRENT_UID ?= $(shell id -u)
 
 init:
 	make vendors
-	php bin/console sass:build
+	php bin/console tailwind:build
 	php bin/console doctrine:schema:update --force
 	php -d "memory_limit=-1" bin/console doctrine:fixtures:load --no-interaction
 
@@ -15,7 +15,7 @@ vendor:
 
 asset_install:
 	php bin/console importmap:install
-	php bin/console sass:build
+	php bin/console tailwind:build
 
 docker-up: data_dirs
 	docker compose up -d db
@@ -36,5 +36,5 @@ cs-fix:
 
 deploy:
 	php bin/console doctrine:migrations:migrate --env=prod --no-interaction
-	php bin/console sass:build --env=prod
+	php bin/console tailwind:build --minify --env=prod
 	php bin/console asset-map:compile --env=prod

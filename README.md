@@ -49,17 +49,28 @@ php composer.phar install
 Les assets sont servis par [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) :
 le JavaScript (`assets/app.js` et `assets/js/`) est chargé en modules ES via l'importmap, sans étape de build.
 
-Le SCSS (`assets/sass/main.scss`) est compilé par [sass-bundle](https://symfony.com/bundles/SassBundle/current/index.html) :
+Les styles (`assets/styles/app.css`) utilisent [Tailwind CSS](https://tailwindcss.com/), compilé par
+[tailwind-bundle](https://symfony.com/bundles/TailwindBundle/current/index.html) avec le binaire autonome
+de Tailwind (téléchargé dans `var/tailwind`, sans Node). Les couleurs et polices reprennent celles du site
+de l'AFUP ([afup/web](https://github.com/afup/web)).
 
 ```
-php bin/console sass:build
+php bin/console tailwind:build
 ```
 
 Pour le recompiler automatiquement à chaque modification :
 
 ```
-php bin/console sass:build --watch
+php bin/console tailwind:build --watch
 ```
+
+Les graphiques sont dessinés par [Apache ECharts](https://echarts.apache.org/) (licence Apache 2.0) à partir
+des tableaux `table.highchart` des pages de résultats (`assets/js/table-chart.js`).
+
+Sources tierces présentes dans le dépôt : les polices Inter et Glegoo (`assets/fonts/`, SIL Open Font License),
+les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0), la palette « Blues » de ColorBrewer
+(`assets/styles/map.css`, Apache 2.0) et le ruban GitHub de github-fork-ribbon-css 0.2.3
+(`assets/styles/gh-fork-ribbon.css`, MIT).
 
 Pour ajouter une librairie JavaScript : `php bin/console importmap:require <paquet>`.
 

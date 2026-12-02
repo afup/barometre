@@ -1,0 +1,196 @@
+/* Tailwind CSS, compilé par symfonycasts/tailwind-bundle (binaire autonome, sans Node) */
+@import "tailwindcss";
+
+/* Sources tierces */
+@import "./tarteaucitron.css";
+@import "./gh-fork-ribbon.css";
+
+/* Baromètre */
+@import "./fonts.css";
+@import "./icons.css";
+@import "./map.css";
+@import "./multiselect.css";
+@import "./table-sort.css";
+
+/* Couleurs du site de l'AFUP (afup/web) */
+@theme {
+    --color-afup-100: #E6F3F9;
+    --color-afup-300: #36A7DF;
+    --color-afup-500: #007BBA;
+    --color-afup-700: #2B3E74;
+    --color-afup-800: #1D2241;
+    --color-afup-900: #181C33;
+
+    --color-neutre-200: #F4F5F8;
+    --color-neutre-300: #E5E7EB;
+    --color-neutre-400: #929292;
+    --color-neutre-700: #3E3D40;
+
+    --color-ruby-400: #ed0678;
+    --color-ruby-500: #D50068;
+    --color-ruby-700: #B30057;
+}
+
+@layer base {
+    body {
+        @apply text-neutre-700;
+        font-synthesis: none;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-titre text-afup-800;
+    }
+
+    h1 {
+        @apply mt-8 mb-5 border-b border-neutre-300 pb-2 text-3xl;
+    }
+
+    h2 {
+        @apply mt-8 mb-4 border-b border-neutre-300 pb-2 text-2xl;
+    }
+
+    h3 {
+        @apply mt-6 mb-3 text-xl;
+    }
+
+    p, ul, ol {
+        @apply mb-3;
+    }
+
+    /* Liens du contenu (les composants ont leurs propres classes) */
+    main a:not([class]) {
+        @apply text-afup-500 hover:underline;
+    }
+}
+
+@layer components {
+    /* Bloc encadré (menu des résultats, encarts) */
+    .card {
+        @apply rounded-2xl border-2 border-neutre-300 p-5;
+    }
+
+    /* Tableaux de résultats */
+    .data-table {
+        @apply mb-6 w-full text-sm;
+
+        th {
+            @apply border-b-2 border-neutre-300 px-2 py-2 text-left font-semibold text-afup-800;
+        }
+
+        td {
+            @apply border-b border-neutre-300 px-2 py-2;
+        }
+
+        tbody tr:nth-child(odd) {
+            @apply bg-neutre-200;
+        }
+
+        th.text-right, td.text-right {
+            @apply text-right;
+        }
+    }
+
+    /* Rappel des filtres actifs */
+    .badge {
+        @apply mr-1 mb-1 inline-block rounded bg-afup-100 px-2 py-1 text-xs font-semibold text-afup-500;
+    }
+
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap;
+    }
+
+    .btn-primary {
+        @apply bg-ruby-500 text-white hover:bg-ruby-700;
+    }
+
+    .btn-secondary {
+        @apply border-neutre-300 bg-white text-neutre-700 hover:border-afup-700 hover:bg-afup-700 hover:text-white;
+    }
+
+    .btn-active {
+        @apply border-afup-500 bg-afup-500 text-white;
+    }
+
+    .form-control {
+        @apply block w-full rounded-lg border border-neutre-300 bg-white px-3 py-2 text-sm focus:border-afup-500 focus:ring-2 focus:ring-afup-100 focus:outline-none;
+    }
+
+    /* Menu principal ; "Résultats détaillés" s'ouvre via navbar.js (classe .open) */
+    .main-menu {
+        @apply m-0 flex flex-col sm:flex-row sm:items-center sm:gap-2;
+
+        > li > a {
+            @apply flex items-center gap-2 px-4 py-3 hover:bg-white hover:text-black sm:py-4 sm:whitespace-nowrap;
+        }
+
+        > li.active > a, > li.open > a {
+            @apply bg-white text-black;
+        }
+
+        .dropdown {
+            @apply relative;
+        }
+
+        .dropdown-menu {
+            @apply z-50 hidden max-h-[70vh] w-max max-w-md overflow-y-auto bg-white py-2 text-sm font-normal normal-case text-neutre-700 shadow-lg sm:absolute;
+
+            a {
+                @apply block px-4 py-2 hover:bg-afup-100 hover:text-afup-500;
+            }
+
+            .active > a {
+                @apply font-semibold text-afup-500;
+            }
+        }
+
+        .open > .dropdown-menu {
+            @apply block;
+        }
+    }
+
+    /* Liste des résultats détaillés, dans la colonne de droite */
+    .reports-menu {
+        @apply m-0 divide-y divide-neutre-300;
+
+        a {
+            @apply block py-2 text-afup-700 hover:text-afup-500;
+        }
+
+        .active > a {
+            @apply font-semibold text-afup-500;
+        }
+    }
+
+    /* Texte des pages éditoriales (à propos, résultats annuels) */
+    .content-text {
+        ul {
+            @apply list-disc pl-6;
+        }
+
+        ol {
+            @apply list-decimal pl-6;
+        }
+
+        li {
+            @apply mb-1;
+        }
+
+        blockquote {
+            @apply my-4 border-l-4 border-afup-300 pl-4 italic;
+        }
+    }
+
+    /* Images des pages de résultats annuels */
+    .report-image {
+        @apply mx-auto my-4 max-w-full;
+    }
+}
+
+/* Ruban GitHub aux couleurs de l'AFUP (hors calque, pour passer après sa feuille) */
+.github-fork-ribbon:before {
+    background-color: var(--color-afup-500);
+}
+
+.github-fork-ribbon:before, .github-fork-ribbon:after {
+    box-sizing: content-box;
+}

@@ -4,8 +4,8 @@
 
 
 {% block content %}
-    <div class="row report2015">
-        <div class="col-md-8">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="content-text">
         <h1>Résultats de la campagne 2015</h1>
 
         <h2>Edito</h2>
@@ -75,8 +75,8 @@
 
             <h3>Ecart de rémunération entre la région parisienne et les autres régions en fonction de l'expérience, en emploi salarié</h3>
 
-<div class="table-responsive">
-<table class="table table-striped">
+<div class="overflow-x-auto">
+<table class="data-table">
     <tr>
         <th>Expérience</th><th>Paris</th><th>Régions</th><th>écart moyen de rémunération</th>
     </tr>
@@ -130,8 +130,8 @@
 
             <p>Les juniors intègrent le monde du travail d'abord au poste de développeur.</p>
 
-            <div class="table-responsive">
-                <table class="table table-striped">
+            <div class="overflow-x-auto">
+                <table class="data-table">
                     <tr>
                         <th>Poste</th><th>Effectif</th>
                     </tr>
@@ -175,13 +175,13 @@
             </a>
         </div>
 
-        <div class="col-md-4">
+        <aside>
             <h1>Résultats détaillés</h1>
 
-            <div class="well">
+            <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}
             </div>
-        </div>
+        </aside>
 
     </div>
 {% endblock %}

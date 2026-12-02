@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4ce748f70bf4e2d872d052eda148a78d",
+    "content-hash": "c73cff43acdb9c2395e1352d400634d3",
     "packages": [
         {
             "name": "agallou/departements",
@@ -6063,38 +6063,38 @@
             "time": "2026-11-27T13:28:56+00:00"
         },
         {
-            "name": "symfonycasts/sass-bundle",
-            "version": "v0.10.0",
+            "name": "symfonycasts/tailwind-bundle",
+            "version": "v1.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/SymfonyCasts/sass-bundle.git",
-                "reference": "eedf6ace11e5323344726d2b6e0ba1635cf12bb5"
+                "url": "https://github.com/SymfonyCasts/tailwind-bundle.git",
+                "reference": "9b0afba9144e5f8fbffe01282c054e835bedd0a0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SymfonyCasts/sass-bundle/zipball/eedf6ace11e5323344726d2b6e0ba1635cf12bb5",
-                "reference": "eedf6ace11e5323344726d2b6e0ba1635cf12bb5",
+                "url": "https://api.github.com/repos/SymfonyCasts/tailwind-bundle/zipball/9b0afba9144e5f8fbffe01282c054e835bedd0a0",
+                "reference": "9b0afba9144e5f8fbffe01282c054e835bedd0a0",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1",
-                "symfony/asset-mapper": "^6.3|^7.0|^8.0",
-                "symfony/console": "^5.4|^6.3|^7.0|^8.0",
-                "symfony/filesystem": "^5.4|^6.3|^7.0|^8.0",
-                "symfony/finder": "^5.4|^6.3|^7.0|^8.0",
-                "symfony/http-client": "^5.4|^6.3|^7.0|^8.0",
-                "symfony/process": "^5.4|^6.3|^7.0|^8.0"
+                "php": ">=8.2",
+                "symfony/asset-mapper": "^6.4|^7.0|^8.0",
+                "symfony/cache": "^6.4|^7.0|^8.0",
+                "symfony/console": "^6.4|^7.0|^8.0",
+                "symfony/http-client": "^6.4|^7.0|^8.0",
+                "symfony/process": "^6.4|^7.0|^8.0"
             },
             "require-dev": {
-                "matthiasnoback/symfony-config-test": "^5.0|^6.0",
                 "phpunit/phpunit": "^9.6",
-                "symfony/framework-bundle": "^6.3|^7.0|^8.0",
-                "symfony/phpunit-bridge": "^6.3.9|^7.0|^8.0"
+                "symfony/filesystem": "^6.4|^7.0|^8.0",
+                "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+                "symfony/phpunit-bridge": "^8.1",
+                "symfony/yaml": "^6.4|^7.0|^8.0"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Symfonycasts\\SassBundle\\": "src/"
+                    "Symfonycasts\\TailwindBundle\\": "src"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -6103,20 +6103,26 @@
             ],
             "authors": [
                 {
-                    "name": "Mathéo Daninos",
-                    "homepage": "https://github.com/WebMamba"
+                    "name": "Ryan Weaver",
+                    "homepage": "https://symfonycasts.com"
                 }
             ],
-            "description": "Delightful Sass Support for Symfony + AssetMapper",
+            "description": "Delightful Tailwind Support for Symfony + AssetMapper",
             "keywords": [
                 "asset-mapper",
-                "sass"
+                "tailwind"
             ],
             "support": {
-                "issues": "https://github.com/SymfonyCasts/sass-bundle/issues",
-                "source": "https://github.com/SymfonyCasts/sass-bundle/tree/v0.10.0"
+                "issues": "https://github.com/SymfonyCasts/tailwind-bundle/issues",
+                "source": "https://github.com/SymfonyCasts/tailwind-bundle/tree/v1.0.0"
             },
-            "time": "2026-04-09T11:29:28+00:00"
+            "funding": [
+                {
+                    "url": "https://symfonycasts.com",
+                    "type": "custom"
+                }
+            ],
+            "time": "2026-07-23T02:04:59+00:00"
         },
         {
             "name": "twig/extra-bundle",

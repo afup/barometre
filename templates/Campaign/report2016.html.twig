@@ -4,8 +4,8 @@
 
 
 {% block content %}
-    <div class="row report2015">
-        <div class="col-md-8">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="content-text">
             <h1>Résultats de la campagne 2016</h1>
 
             <h2>Utilisation du baromètre</h2>
@@ -35,13 +35,13 @@
                 <li>pour finir le répondant à plutôt tendance à travailler dans des PME (52% des répondants travaillent dans des entreprises de moins de 50 salariés).</li>
             </ul>
 
-            <div class="row">
-                <div class="col-md-6" style="text-align: center">
+            <div class="grid sm:grid-cols-2">
+                <div class="text-center">
                     <a href="http://barometre.afup.org/report/gender?filter[campaign][0]=4">
                         <img src="{{ asset('reports/2016/repartition_par_sexe.png') }}" />
                     </a>
                 </div>
-                <div class="col-md-6" style="text-align: center">
+                <div class="text-center">
                     <a href="http://barometre.afup.org/report/company_department?filter[campaign][0]=4">
                         <img src="{{ asset('reports/2016/carte.png') }}" />
                     </a>
@@ -130,12 +130,12 @@
             <p> Nous vous invitons à consulter des rapports dans le menu "Rapports détaillés".</p>
         </div>
 
-        <div class="col-md-4">
+        <aside>
             <h1>Résultats détaillés</h1>
 
-            <div class="well">
+            <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}
             </div>
-        </div>
+        </aside>
     </div>
 {% endblock %}

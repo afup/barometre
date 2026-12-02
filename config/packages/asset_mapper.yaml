@@ -3,12 +3,8 @@ framework:
         paths:
             - assets/
         excluded_patterns:
-            # Partials Sass et sources tierces : compilés par sass-bundle, pas servis tels quels
-            - '*/assets/sass/_*.scss'
-            - '*/assets/sass/**/_*.scss'
-            - '*/assets/lib/**'
-            # Ancien dossier généré par Grunt/Bower, peut subsister dans les copies existantes
-            - '*/assets/sass/vendor/**'
+            # Feuilles importées par assets/styles/app.css : intégrées à la feuille compilée par Tailwind
+            - '*/assets/styles/{fonts,icons,map,multiselect,table-sort,tarteaucitron,gh-fork-ribbon}.css'
         public_prefix: /static/
         missing_import_mode: strict
 

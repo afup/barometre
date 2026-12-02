@@ -1,5 +1,5 @@
-// Remplace les plugins JS "collapse" et "dropdown" de Bootstrap 3 (menu mobile
-// et menu déroulant "Résultats détaillés"), en gardant leurs classes CSS.
+// Menu mobile (bouton data-toggle="collapse", classe .in) et menu déroulant
+// "Résultats détaillés" (data-toggle="dropdown", classe .open).
 const closeDropdowns = (except = null) => {
     document.querySelectorAll('.dropdown.open').forEach((dropdown) => {
         if (dropdown !== except) {
