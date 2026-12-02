@@ -421,34 +421,67 @@ const customize = (table, config) => {
         && config.series[0].name.trim() === 'Nombre de réponses';
     if (isSingleCountColumn && !data(table, 'graph-datalabels-format') && !table.classList.contains('highchart-emoticon')) {
         const total = config.series[0].data.reduce((sum, point) => sum + ((point && point.y) || 0), 0);
+        // Beaucoup de barres (ex. âge) : l'étiquette est plus large que la barre,
+        // on l'écrit verticalement.
+        const vertical = !isGraphInvertedTable(table) && config.xAxis.categories.length > 12;
+
+        // Étiquette en blanc dans le haut de la barre, ou au-dessus en sombre
+        // quand la barre est trop petite pour la contenir.
+        const labelInside = {inside: true, color: '#ffffff', y: vertical ? 6 : 4};
+        const labelOutside = {inside: false, color: CHART_COLORS.text, y: vertical ? -4 : 0};
+
         config.series[0].dataLabels = {
             enabled: true,
-            color: CHART_COLORS.text,
-            style: {fontSize: '12px', fontWeight: 'normal', textOutline: 'none'},
+            ...labelInside,
+            verticalAlign: 'top',
+            align: vertical ? 'right' : 'center',
+            rotation: vertical ? -90 : 0,
+            crop: false,
+            overflow: 'allow',
+            allowOverlap: vertical,
+            style: {fontSize: vertical ? '11px' : '12px', fontWeight: 'normal', textOutline: 'none'},
             formatter() {
-                return `${Math.round(100 * this.y / total)} %  (${this.y})`;
+                const percent = `${Math.round(100 * this.y / total)} %`;
+
+                // Sur deux lignes pour tenir dans la largeur d'une barre
+                return vertical ? `${percent}  (${this.y})` : `${percent}<br>(${this.y})`;
             },
         };
 
-        // Beaucoup de barres (ex. âge) : les étiquettes sont plus larges que les
-        // barres et se chevauchent. On les écrit verticalement au-dessus de chaque barre.
-        if (!isGraphInvertedTable(table) && config.xAxis.categories.length > 12) {
-            Object.assign(config.series[0].dataLabels, {
-                rotation: -90,
-                align: 'left',
-                verticalAlign: 'bottom',
-                inside: false,
-                y: -4,
-                crop: false,
-                overflow: 'allow',
-                // Écrites verticalement, elles ne débordent plus sur les voisines
-                allowOverlap: true,
-            });
-            config.series[0].dataLabels.style.fontSize = '11px';
-            // Laisse la place aux étiquettes au-dessus de la plus haute barre
-            config.yAxis[0].maxPadding = 0.25;
-            config.yAxis[0].endOnTick = false;
-        }
+        const fits = (point) => {
+            const label = point.dataLabel;
+            const shape = point.shapeArgs;
+            if (!label || !shape) {
+                return true;
+            }
+
+            return vertical
+                ? label.width + 8 <= shape.height
+                : label.height + 4 <= shape.height && label.width <= shape.width;
+        };
+
+        config.chart.events = {
+            render() {
+                let changed = false;
+                this.series[0].points.forEach((point) => {
+                    const inside = fits(point);
+                    const current = point.options.dataLabels ? point.options.dataLabels.inside : true;
+                    if (inside !== (current !== false)) {
+                        const outside = vertical
+                            ? {...labelOutside, align: 'left', verticalAlign: 'bottom'}
+                            : {...labelOutside, verticalAlign: 'bottom'};
+                        point.update({dataLabels: inside ? {...labelInside, align: vertical ? 'right' : 'center', verticalAlign: 'top'} : outside}, false);
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    this.redraw(false);
+                }
+            },
+        };
+
+        // Laisse la place aux étiquettes placées au-dessus des petites barres
+        config.yAxis[0].maxPadding = vertical ? 0.15 : 0.1;
     }
 
     if (data(table, 'graph-datalabels-format')) {
