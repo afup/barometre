@@ -87,7 +87,9 @@ const data = (element, name) => {
 
 const modernColor = (color) => (typeof color === 'string' && LEGACY_COLORS[color.toLowerCase()]) || color;
 
-const iconHtml = (infos) => `<i class="icon ${infos.class}" style="font-size: ${infos.size}"></i> `;
+const isGraphInvertedTable = (table) => data(table, 'graph-inverted') == 1; // eslint-disable-line eqeqeq
+
+const iconHtml =(infos) => `<i class="icon ${infos.class}" style="font-size: ${infos.size}"></i> `;
 
 const buildConfig = (table, container) => {
     const globalGraphType = data(table, 'graph-type');
@@ -423,6 +425,26 @@ const customize = (table, config) => {
                 return `${Math.round(100 * this.y / total)} %  (${this.y})`;
             },
         };
+
+        // Beaucoup de barres (ex. âge) : les étiquettes sont plus larges que les
+        // barres et se chevauchent. On les écrit verticalement au-dessus de chaque barre.
+        if (!isGraphInvertedTable(table) && config.xAxis.categories.length > 12) {
+            Object.assign(config.series[0].dataLabels, {
+                rotation: -90,
+                align: 'left',
+                verticalAlign: 'bottom',
+                inside: false,
+                y: -4,
+                crop: false,
+                overflow: 'allow',
+                // Écrites verticalement, elles ne débordent plus sur les voisines
+                allowOverlap: true,
+            });
+            config.series[0].dataLabels.style.fontSize = '11px';
+            // Laisse la place aux étiquettes au-dessus de la plus haute barre
+            config.yAxis[0].maxPadding = 0.25;
+            config.yAxis[0].endOnTick = false;
+        }
     }
 
     if (data(table, 'graph-datalabels-format')) {
