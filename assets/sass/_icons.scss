@@ -9,7 +9,7 @@
   mask: var(--icon) no-repeat center / contain;
 }
 
-$icons: male, female, frown, smile, linux, windows, apple, chevron-down, chevron-up;
+$icons: male, female, frown, smile, linux, windows, apple, chevron-down, chevron-up, sort;
 
 @each $name in $icons {
   .icon-#{$name} {

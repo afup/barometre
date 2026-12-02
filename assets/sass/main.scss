@@ -5,10 +5,6 @@
 @import "bootstrap_variables";
 @import "bootstrap";
 
-// Select2
-@import "legacy/select2";
-@import "legacy/select2-bootstrap";
-
 // Colorbrewer
 @import "colorbrewer/colorbrewer";
 
@@ -31,8 +27,8 @@
 @import "ui/typo";
 @import "ui/margins";
 
-@import "tablesorter";
-@import "select2";
+@import "table-sort";
+@import "multiselect";
 @import "map";
 @import "filters-summary";
 @import "results";

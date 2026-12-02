@@ -14,6 +14,7 @@
         <meta property="og:image" content="{{ asset('logos/og-image.png') }}" />
     {% endblock meta %}
 
+    {{ importmap('app') }}
     {% block stylesheets %}
         <link rel="stylesheet" href="{{ asset('sass/main.scss') }}" />
     {% endblock stylesheets %}

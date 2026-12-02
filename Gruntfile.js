@@ -13,20 +13,10 @@ module.exports = function(grunt) {
         nonull: true,
         src: [
           'node_modules/jquery/dist/jquery.js',
-          'node_modules/bootstrap-sass/assets/javascripts/bootstrap/dropdown.js',
-          'node_modules/bootstrap-sass/assets/javascripts/bootstrap/transition.js',
-          'node_modules/bootstrap-sass/assets/javascripts/bootstrap/collapse.js',
-          'node_modules/select2/dist/js/select2.js',
-          'node_modules/select2/dist/js/i18n/fr.js',
           'node_modules/highcharts/highcharts.js',
           'node_modules/highchartTable/jquery.highchartTable.js',
-          'node_modules/tablesorter/dist/js/jquery.tablesorter.js',
-          'node_modules/tablesorter/dist/js/jquery.tablesorter.widgets.js',
           'node_modules/d3/d3.v2.js',
-          'assets/js/tablesorter.js',
-          'assets/js/select2.js',
           'assets/js/charts.js',
-          'assets/js/filters.js',
           'assets/js/map.js'
         ],
         dest: 'var/cache/grunt/main.js'
@@ -53,7 +43,7 @@ module.exports = function(grunt) {
 
     watch: {
       js: {
-        files: ['assets/js/**'],
+        files: ['assets/js/charts.js', 'assets/js/map.js'],
         tasks: ['dev']
       },
       gruntfile: { files: ['Gruntfile.js'], tasks: ['dev']  }
@@ -63,7 +53,7 @@ module.exports = function(grunt) {
       options: {
         jshintrc: true
       },
-      src: ['assets/js/*']
+      src: ['assets/js/charts.js', 'assets/js/map.js']
     },
 
     shell: {

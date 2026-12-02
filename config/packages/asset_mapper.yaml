@@ -3,8 +3,9 @@ framework:
         paths:
             - assets/
         excluded_patterns:
-            # Fichiers encore gérés par Grunt
-            - '*/assets/js/*'
+            # Fichiers encore concaténés par Grunt
+            - '*/assets/js/charts.js'
+            - '*/assets/js/map.js'
             # Partials Sass et sources tierces : compilés par sass-bundle, pas servis tels quels
             - '*/assets/sass/_*.scss'
             - '*/assets/sass/**/_*.scss'

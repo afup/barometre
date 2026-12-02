@@ -2,7 +2,6 @@
   "name": "afupbarometre",
   "version": "0.1.0",
   "devDependencies": {
-    "bootstrap-sass": "^3.4.3",
     "cheerio-select": "2.1.0",
     "d3": "2.10.3",
     "grunt": "^1.6.3",
@@ -16,8 +15,6 @@
     "grunt-shell": "^4.0.0",
     "highcharts": "^12.6.2",
     "highchartTable": "highchartTable/jquery-highchartTable-plugin",
-    "jquery": "^3.7.1",
-    "select2": "4.0.13",
-    "tablesorter": "2.32.0"
+    "jquery": "^3.7.1"
   }
 }
