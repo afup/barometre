@@ -27,6 +27,8 @@ return [
     '@orchidjs/sifter' => ['version' => '1.1.0'],
     '@orchidjs/unicode-variants' => ['version' => '1.2.2'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+    'd3-array' => ['version' => '3.2.5'],
+    'd3-geo' => ['version' => '3.1.2'],
     'highcharts' => ['version' => '12.6.2'],
     'tom-select' => ['version' => '2.7.0'],
     'tom-select/dist/css/tom-select.default.min.css' => ['version' => '2.7.0', 'type' => 'css'],

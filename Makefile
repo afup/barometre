@@ -4,21 +4,17 @@ CURRENT_UID ?= $(shell id -u)
 
 init:
 	make vendors
-	./node_modules/grunt-cli/bin/grunt
 	php bin/console sass:build
 	php bin/console doctrine:schema:update --force
 	php -d "memory_limit=-1" bin/console doctrine:fixtures:load --no-interaction
 
-vendors: node_modules vendor
+vendors: vendor
 
 vendor:
 	composer install
 
-node_modules:
-	npm install
-
 asset_install:
-	node_modules/grunt-cli/bin/grunt
+	php bin/console importmap:install
 	php bin/console sass:build
 
 docker-up: data_dirs
@@ -38,7 +34,7 @@ docker-compose.override.yml:
 cs-fix:
 	docker run --rm -it -w=/app -v ${PWD}:/app oskarstark/php-cs-fixer-ga:latest
 
-deploy: node_modules asset_install
+deploy:
 	php bin/console doctrine:migrations:migrate --env=prod --no-interaction
 	php bin/console sass:build --env=prod
 	php bin/console asset-map:compile --env=prod

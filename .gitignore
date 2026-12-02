@@ -14,11 +14,6 @@
 /build/
 /bin/*
 !/bin/console
-/node_modules/
-/public/assets/
-/assets/sass/vendor/
-/assets/sass/generated/
-/.sass-cache/
 /app/Resources/views/favicons/
 /docker/data
 /docker-compose.override.yml
