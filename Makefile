@@ -1,4 +1,4 @@
-.PHONY: vendors data_dirs cs-fix
+.PHONY: init vendors asset_install docker-up data_dirs phpstan cs-check cs-fix deploy
 
 CURRENT_UID ?= $(shell id -u)
 
@@ -19,8 +19,8 @@ node_modules:
 asset_install:
 	node_modules/grunt-cli/bin/grunt
 
-docker-up: data_dirs
-	docker compose up -d db
+docker-up: data_dirs docker-compose.override.yml
+	docker compose up -d --wait db
 
 data_dirs: docker/data docker/data/composer
 
@@ -33,8 +33,21 @@ docker/data/composer: docker/data
 docker-compose.override.yml:
 	cp docker-compose.override.yml-dist docker-compose.override.yml
 
-cs-fix:
-	docker run --rm -it -w=/app -v ${PWD}:/app oskarstark/php-cs-fixer-ga:latest
+tools/phpstan/vendor:
+	composer install -d tools/phpstan
+
+tools/php-cs-fixer/vendor:
+	composer install -d tools/php-cs-fixer
+
+phpstan: vendor tools/phpstan/vendor
+	php bin/console cache:warmup --env=dev
+	tools/phpstan/vendor/bin/phpstan analyse --memory-limit=1G
+
+cs-check: tools/php-cs-fixer/vendor
+	tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --diff --dry-run
+
+cs-fix: tools/php-cs-fixer/vendor
+	tools/php-cs-fixer/vendor/bin/php-cs-fixer fix
 
 deploy: node_modules asset_install
 	php bin/console doctrine:migrations:migrate --env=prod --no-interaction
