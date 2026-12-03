@@ -412,6 +412,18 @@
     "symfony/yaml": {
         "version": "v5.4.2"
     },
+    "symfonycasts/tailwind-bundle": {
+        "version": "0.12",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "0.8",
+            "ref": "d0bd0276f74de90adfaa4c6cd74cc0caacd77e0a"
+        },
+        "files": [
+            "config/packages/symfonycasts_tailwind.yaml"
+        ]
+    },
     "twig/extra-bundle": {
         "version": "v3.3.7"
     },

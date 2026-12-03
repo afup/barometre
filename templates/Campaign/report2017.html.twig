@@ -13,8 +13,8 @@
 
 
 {% block content %}
-    <div class="row report2015">
-        <div class="col-md-8">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="content-text">
         <h1>Résultats de la campagne 2017</h1>
 
         <h2>Introduction</h2>
@@ -87,22 +87,20 @@
 
         <h2>Départements</h2>
 
-            <div class="row">
-                <div class="col-md-3"></div>
-                <div class="col-md-6" style="text-align: center">
+            <div>
+                <div class="text-center">
                     <a href="{{ absolute_url('/report/company_department?filter[campaign][0]=5') }}">
                         <img src="{{ asset('reports/2017/repartition_geographique.png') }}" />
                     </a>
                 </div>
-                <div class="col-md-3"></div>
             </div>
 
             <p>Comme l’année dernière, les départements des lieux de travail des répondants sont majoritairement Paris et le Rhône. À noter que cette année, la Loire-Atlantique est le 3ème département le plus représenté : cela pourrait être dû à l’attractivité de la région nantaise pour les développeurs, ou dû au PHP Tour 2017 à Nantes, ce qui aurait pu faire remonter plus de réponses.</p>
 
             <p>Ci dessous vous trouverez le top des départements les plus représentés, par année :</p>
 
-            <div class="table-responsive">
-                <table class="table table-striped">
+            <div class="overflow-x-auto">
+                <table class="data-table">
                     <tr>
                         <th></th><th>Top 2016</th><th>Top 2017</th>
                     </tr>
@@ -162,13 +160,13 @@
                 <p>L'AFUP tient chaleureusement à remercier toutes les personnes ayant répondu à l'enquête 2017 !</p>
         </div>
 
-        <div class="col-md-4">
+        <aside>
             <h1>Résultats détaillés</h1>
 
-            <div class="well">
+            <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}
             </div>
-        </div>
+        </aside>
 
     </div>
 {% endblock %}

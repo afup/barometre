@@ -72,4 +72,9 @@ class VariableSalaryReport extends AbstractReport
     {
         return -20;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

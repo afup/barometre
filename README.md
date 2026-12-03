@@ -35,53 +35,44 @@ symfony server:log
 
 ## Installation manuelle
 
-### Dépendances
-
-* node / npm
-
 ### Installation
 
 ```
 php composer.phar install
-npm install
 ```
+
+`composer install` récupère aussi les librairies JavaScript déclarées dans `importmap.php`
+(commande `importmap:install`). Node et npm ne sont plus nécessaires.
 
 ### Build des assets
 
-#### Si grunt-cli est installé globalement
+Les assets sont servis par [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) :
+le JavaScript (`assets/app.js` et `assets/js/`) est chargé en modules ES via l'importmap, sans étape de build.
+
+Les styles (`assets/styles/app.css`) utilisent [Tailwind CSS](https://tailwindcss.com/), compilé par
+[tailwind-bundle](https://symfony.com/bundles/TailwindBundle/current/index.html) avec le binaire autonome
+de Tailwind (téléchargé dans `var/tailwind`, sans Node). Les couleurs et polices reprennent celles du site
+de l'AFUP ([afup/web](https://github.com/afup/web)).
 
 ```
-grunt
+php bin/console tailwind:build
 ```
 
-Pour les builder automatiquement à chaque modification :
+Pour le recompiler automatiquement à chaque modification :
 
 ```
-grunt watch
+php bin/console tailwind:build --watch
 ```
 
-#### Si grunt-cli n'est pas installé globalement
+Les graphiques sont dessinés par [Apache ECharts](https://echarts.apache.org/) (licence Apache 2.0) à partir
+des tableaux `table.highchart` des pages de résultats (`assets/js/table-chart.js`).
 
-```
-./node_modules/.bin/grunt
-```
+Sources tierces présentes dans le dépôt : les polices Inter et Glegoo (`assets/fonts/`, SIL Open Font License),
+les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0), la palette « Blues » de ColorBrewer
+(`assets/styles/map.css`, Apache 2.0) et le ruban GitHub de github-fork-ribbon-css 0.2.3
+(`assets/styles/gh-fork-ribbon.css`, MIT).
 
-Pour les builder automatiquement à chaque modification :
-
-```
-./node_modules/.bin/grunt watch
-```
-
-#### Si vous avez une erreur `Cannot find module './build/Release/shell'`
-
-Il peut être necessaire de rebuilder execSync. Pour se faire :
-
-1. Une version non 'pre' de node est necessaire
-2. Installer node-gyp (globalement : `sudo npm install -g node-gyp`)
-3. Se placer dans le bon répertoire `cd node_modules/grunt-favicons/node_modules/execSync`
-4. Executer `node-gyp rebuild`
-
-Vous pouvez retourner dans le répertoire racine et relancer la commande grunt.
+Pour ajouter une librairie JavaScript : `php bin/console importmap:require <paquet>`.
 
 ## Construction de la base de donnée
 
@@ -103,12 +94,6 @@ Pour charger les données de test, il faut effectuer un
 php app/console doctrine:fixtures:load --fixtures=src/Afup/BarometreBundle/DataTest/ORM/
 ```
 
-
-## Installation des hooks de précommit
-
-```
-grunt githooks
-```
 
 ## Installation de données réelles
 

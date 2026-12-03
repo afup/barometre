@@ -4,15 +4,15 @@
 
     <h1>{{ report.label | trans }}</h1>
     {% if filters is not empty %}
-        <div class="filters-summary">
+        <div class="mb-4">
             {% for name, filter in filters %}
                 {% set title = attribute(form, name).vars.label|trans %}
                 {% if filter is iterable %}
                     {% for filterValue in filter %}
-                        <span class="label label-primary">{{ title }} : {{ filterValue }}</span>
+                        <span class="badge">{{ title }} : {{ filterValue }}</span>
                     {% endfor %}
                 {% else %}
-                    <span title="{{ title }}" class="label label-primary">{{ filter }}</span>
+                    <span title="{{ title }}" class="badge">{{ filter }}</span>
                 {% endif %}
             {% endfor %}
         </div>
@@ -21,7 +21,7 @@
     {% if report.hasResults %}
         {{ include("Report/" ~ report.name ~ ".html.twig", { results: report.data }) }}
     {% else %}
-        <div id="no-results">
+        <div id="no-results" class="card my-12 text-center">
             Aucune ou trop peu de données à afficher pour votre filtrage. Essayez de supprimer des filtres.
         </div>
     {% endif %}
@@ -30,7 +30,14 @@
 
 {% block content %}
     {{ macros.display_report(report, filters, form) }}
+    {% set has_hidden_groups = report.hasResults and report.hidesSmallGroups %}
     {% for child_report in child_reports %}
         {{ macros.display_report(child_report.report, child_report.filters, form) }}
+        {% set has_hidden_groups = has_hidden_groups or (child_report.report.hasResults and child_report.report.hidesSmallGroups) %}
     {% endfor %}
+    {% if has_hidden_groups %}
+        <div class="mb-6 text-sm text-neutre-400 italic">
+            {{ 'report.view.hidden_small_groups'|trans({'%min_result%': min_result}) }}
+        </div>
+    {% endif %}
 {% endblock %}

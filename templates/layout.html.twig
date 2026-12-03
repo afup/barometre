@@ -3,63 +3,77 @@
 {% block body %}
 
     {% block header %}
-    <header class="navbar navbar-inverse" role="navigation">
-        <div class="container-fluid">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
+    <header>
+        <div class="bg-afup-300">
+            <div class="mx-auto flex max-w-screen-2xl items-center gap-6 px-5 py-4">
                 {% block brand %}
-                    <a class="navbar-brand" href="{{ path('afup_barometre_homepage') }}">
-                        <img src="{{ grunt_asset('logos/logo-barometre-blanc.png') }}" alt="Baromètre AFUP" class="logo barometre" />
-                        <span class="hidden-xs brand-name">Baromètre des salaires du PHP</span>
-                        <span class="visible-xs brand-name">Baromètre AFUP</span>
+                    <a class="flex grow items-center gap-3 text-white" href="{{ path('afup_barometre_homepage') }}">
+                        <img src="{{ asset('logos/logo-barometre-blanc.png') }}" alt="Baromètre AFUP" class="h-9 w-auto" />
+                        <span class="font-titre text-xl sm:text-2xl">
+                            <span class="hidden sm:inline">Baromètre des salaires du PHP</span>
+                            <span class="sm:hidden">Baromètre AFUP</span>
+                        </span>
                     </a>
                 {% endblock %}
-            </div>
 
-            <div class="navbar-collapse bs-navbar-collapse collapse" id="navbar-collapse">
-                <div class="hidden-xs">
-                    {% block menu knp_menu_render('complete_menu') %}
-                </div>
-                <div class="visible-xs">
-                    {% block menu2 knp_menu_render('menu') %}
-                </div>
-
-                <div class="navbar-right hidden-xs">
-                    <a href="http://www.afup.org" target="_blank">
-                        <img src="{{ grunt_asset('logos/logo-afup.svg') }}" alt="AFUP" class="logo afup" />
+                <div class="hidden items-center gap-8 lg:flex">
+                    <a href="https://www.afup.org" target="_blank">
+                        <img src="{{ asset('logos/logo-afup.svg') }}" alt="AFUP" class="h-10 w-auto" />
                     </a>
                     <a href="https://www.humancoders.com/" target="_blank">
-                        <img src="{{ grunt_asset('logos/logo-humancoders.png') }}" alt="Human Coders" class="logo humancoders mr-right" />
+                        <img src="{{ asset('logos/logo-humancoders.png') }}" alt="Human Coders" class="h-9 w-auto" />
                     </a>
                     <a href="https://www.journaldunet.com/" target="_blank">
-                        <img src="{{ grunt_asset('logos/JDN-blanc.svg') }}" alt="Journal du Net" class="logo jdn mr-right" />
+                        <img src="{{ asset('logos/JDN-blanc.svg') }}" alt="Journal du Net" class="h-9 w-auto" />
                     </a>
                 </div>
-            </div>
 
+                <button type="button" class="-mr-2 cursor-pointer rounded p-2 text-white sm:hidden" data-toggle="collapse" data-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false">
+                    <span class="sr-only">Ouvrir le menu</span>
+                    <svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+                </button>
+            </div>
         </div>
+
+        <nav id="navbar-collapse" class="hidden bg-afup-500 sm:block [&.in]:block">
+            <div class="mx-auto max-w-screen-2xl font-bold text-white uppercase">
+                <div class="hidden sm:block">
+                    {% block menu knp_menu_render('complete_menu') %}
+                </div>
+                <div class="sm:hidden">
+                    {% block menu2 knp_menu_render('menu') %}
+                </div>
+            </div>
+        </nav>
     </header>
     {% endblock header %}
 
     {% block main %}
-    <div class="container-fluid main">
-        <section class="content">
-            {% block content '' %}
-        </section>
-    </div>
+    <main class="mx-auto w-full max-w-screen-2xl grow px-5 pb-10">
+        {% block content '' %}
+    </main>
     {% endblock main %}
 
     {% block footer %}
-    <footer class="page-footer">
-        <div class="content">
-            <p>Baromètre <a href="http://www.afup.org" target="_blank">AFUP</a>, <a href="https://www.humancoders.com/" target="_blank">Human Coders</a> et <a href="https://www.journaldunet.com/" target="_blank">Journal du Net</a> {{ "now"|date("Y") }}</p>
-            <p>Hébergé sur <a href="https://www.clever-cloud.com" target="_blank" title="Clever Cloud">Clever Cloud</a></p>
-            <p><a href="http://creativecommons.org/licenses/by-nc-nd/3.0/fr/">Creative Commons  BY-NC-ND</a></p>
+    <footer class="text-sm">
+        <div class="bg-afup-800 text-white">
+            <div class="mx-auto flex max-w-screen-2xl flex-col gap-2 px-5 py-6 sm:flex-row sm:items-center sm:gap-10">
+                <img src="{{ asset('logos/logo-barometre-blanc.png') }}" alt="" class="hidden h-10 w-auto sm:block" />
+                <p class="m-0 grow">
+                    Baromètre <a href="https://www.afup.org" target="_blank" class="underline hover:text-afup-300">AFUP</a>,
+                    <a href="https://www.humancoders.com/" target="_blank" class="underline hover:text-afup-300">Human Coders</a>
+                    et <a href="https://www.journaldunet.com/" target="_blank" class="underline hover:text-afup-300">Journal du Net</a> {{ "now"|date("Y") }}
+                </p>
+                <p class="m-0">
+                    <a href="http://creativecommons.org/licenses/by-nc-nd/3.0/fr/" class="underline hover:text-afup-300">Creative Commons BY-NC-ND</a>
+                </p>
+            </div>
+        </div>
+        <div class="bg-afup-900 p-3 font-light text-neutre-400">
+            <p class="mx-auto m-0 max-w-screen-2xl px-2">
+                Hébergé sur <a href="https://www.clever-cloud.com" target="_blank" class="text-afup-300 hover:underline">Clever Cloud</a>,
+                code source sur <a href="https://github.com/afup/barometre" class="text-afup-300 hover:underline">GitHub</a>
+            </p>
         </div>
     </footer>
     {% endblock footer %}

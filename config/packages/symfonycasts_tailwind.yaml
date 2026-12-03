@@ -1,0 +1,3 @@
+symfonycasts_tailwind:
+    # Version exacte du binaire autonome de Tailwind CSS (téléchargé dans var/tailwind)
+    binary_version: 'v4.3.3'

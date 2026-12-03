@@ -109,4 +109,9 @@ class SpecialityEvolutionReport extends AbstractReport implements AlterableRepor
     {
         return 'speciality_evolution';
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }
