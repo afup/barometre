@@ -1,129 +1,89 @@
-# Baromètre
+# Baromètre des salaires PHP
 
-[http://barometre.afup.org](http://barometre.afup.org)
+Code source pour le site [barometre.afup.org](https://barometre.afup.org).
 
-[![Build Status](https://secure.travis-ci.org/afup/barometre.png?branch=master)](http://travis-ci.org/afup/barometre)
+[![Tests](https://github.com/afup/barometre/actions/workflows/tests.yaml/badge.svg)](https://github.com/afup/barometre/actions/workflows/tests.yaml)
 
-Lors du forum PHP 2013 l’Association Française des Utilisateurs de PHP (AFUP) et le cabinet de recrutement spécialisé Agence-e ont publié le résultat d'une enquête auprès des développeurs PHP : [le baromètre AFUP – Agence-e 2014](http://afup.org/docs/barometre/Barometre-AFUP-Agence-e-2014-Les-salaires-de-l-ecosysteme-PHP-en-France.pdf) présentant la rémunération des développeurs PHP ainsi que l’écosystème PHP en France.
+Depuis le Forum PHP 2013, l'[Association Française des Utilisateurs de PHP (AFUP)](https://afup.org) publie les résultats
+d'une enquête auprès des développeurs et développeuses PHP : rémunération brute et écosystème PHP en France.
+De 2013 à 2015, l'enquête a été menée en collaboration avec l'Agence-e ([baromètre 2014](https://barometre.afup.org/pdf/Barometre-AFUP-Agence-e-2014.pdf),
+[baromètre 2015](https://barometre.afup.org/pdf/Barometre-AFUP-Agence-e-2015.pdf)), puis chaque année avec l'appui de partenaires.
 
-Ce site a pour vocation de présenter les résultats de cette enquête en permettant de filtrer sur différents critères (le département, la rémunération, le type d'entreprise...) pour ainsi présenter des résultats plus en accord avec la situation du développeur les consultant.
+Ce site présente les résultats de cette enquête en permettant de filtrer sur différents critères (le département,
+la rémunération, le type d'entreprise…) pour présenter des résultats plus proches de la situation de la personne qui les consulte.
 
-## Installation locale (Symfony CLI + MySQL Docker)
+## Installation locale
 
-* cloner le dépot
-* installer Symfony CLI : https://symfony.com/download
-* démarrer MySQL : `make docker-up`
-* installer les dépendances et initialiser la base : `make init`
+### Pré-requis
 
-_Le port MySQL exposé est `3399` via `docker-compose.override.yml`._
-
-### Lancer l'application avec Symfony CLI
-
-```
-symfony server:start
-```
-
-Par défaut, Symfony CLI sert le dossier `public/`. Vous pouvez ensuite accéder au site via l’URL indiquée par la commande.
-
-Commandes utiles :
-
-```
-symfony server:stop
-symfony server:status
-symfony server:log
-```
-
-## Installation manuelle
-
-### Dépendances
-
-* node / npm
+- PHP >= 8.5 avec les extensions `intl` et `pdo_mysql`
+- [Composer](https://getcomposer.org/download/)
+- [Node.js et npm](https://nodejs.org/)
+- [Docker](https://docs.docker.com/get-started/get-docker/)
+- [Symfony CLI](https://symfony.com/download) (optionnel)
 
 ### Installation
 
-```
-php composer.phar install
-npm install
-```
+1. Cloner le dépôt
+2. Démarrer MySQL : `make docker-up`
+3. Installer les dépendances, builder les assets et initialiser la base : `make init`
 
-### Build des assets
+> [!NOTE]
+> MySQL est exposé sur le port `3399` via `docker-compose.override.yml`, créé automatiquement par `make docker-up`.
+> L'image `mysql:5.7` n'existant pas pour arm64, elle tourne en émulation sur Apple Silicon.
 
-#### Si grunt-cli est installé globalement
+### Lancer l'application
 
-```
-grunt
-```
+Avec la [Symfony CLI](https://symfony.com/download) :
 
-Pour les builder automatiquement à chaque modification :
-
-```
-grunt watch
+```bash
+symfony server:start -d
 ```
 
-#### Si grunt-cli n'est pas installé globalement
+Le site est accessible sur https://127.0.0.1:8000 (`symfony server:stop` pour l'arrêter).
 
+Sans la Symfony CLI, avec le serveur intégré de PHP :
+
+```bash
+php -S 127.0.0.1:8000 -t public
 ```
+
+Le site est alors accessible sur http://127.0.0.1:8000.
+
+## Assets
+
+Les assets sont buildés avec grunt (lancé par `make init`) :
+
+```bash
 ./node_modules/.bin/grunt
 ```
 
 Pour les builder automatiquement à chaque modification :
 
-```
+```bash
 ./node_modules/.bin/grunt watch
 ```
 
-#### Si vous avez une erreur `Cannot find module './build/Release/shell'`
+## Base de données
 
-Il peut être necessaire de rebuilder execSync. Pour se faire :
+Recharger les données de test :
 
-1. Une version non 'pre' de node est necessaire
-2. Installer node-gyp (globalement : `sudo npm install -g node-gyp`)
-3. Se placer dans le bon répertoire `cd node_modules/grunt-favicons/node_modules/execSync`
-4. Executer `node-gyp rebuild`
-
-Vous pouvez retourner dans le répertoire racine et relancer la commande grunt.
-
-## Construction de la base de donnée
-
-Création de la base
-```
-php app/console doctrine:database:create
+```bash
+php bin/console doctrine:fixtures:load
 ```
 
-Mise à jour/création du schema
-```
-php app/console doctrine:schema:update --force
-```
+### Import de données réelles
 
-## Chargement des données de test
+Le séparateur du fichier CSV doit être `;`. Par exemple, pour créer une campagne du 01/05/2013 au 01/11/2013 :
 
-Pour charger les données de test, il faut effectuer un
-
-```
-php app/console doctrine:fixtures:load --fixtures=src/Afup/BarometreBundle/DataTest/ORM/
+```bash
+php bin/console barometre:imports 2013 01/05/2013 01/11/2013 ~/Downloads/test.csv
 ```
 
+## Contribution
 
-## Installation des hooks de précommit
+Toute contribution est la bienvenue, vous trouverez les informations dans le fichier [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-```
-grunt githooks
-```
+## Sécurité
 
-## Installation de données réelles
-
-re installation des fixtures
-
-```
-php app/console doctrine:fixtures:load
-```
-
-chargement des données.
-
-Le séparateur du fichier csv doit être ";".
-
-```
-php app/console barometre:imports  2013 01/05/2013 01/11/2013  ~/Downloads/test.csv
-```
-
-pour créer une campagne du 01/05/2013 01/11/2013.
+Si vous trouvez un souci de sécurité, merci de lire [SECURITY.md](./SECURITY.md).
