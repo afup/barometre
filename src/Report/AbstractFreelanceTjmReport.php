@@ -78,4 +78,9 @@ abstract class AbstractFreelanceTjmReport extends AbstractReport
 
         return $sortedValues[$lower] + ($rank - $lower) * ($sortedValues[$upper] - $sortedValues[$lower]);
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

@@ -56,6 +56,11 @@ abstract class AbstractReport implements ReportInterface
         return null !== $this->data && \count($this->getData()) > 0;
     }
 
+    public function hidesSmallGroups(): bool
+    {
+        return false;
+    }
+
     /**
      * report weight.
      */

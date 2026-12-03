@@ -93,4 +93,9 @@ class SalaryEvolutionReport extends AbstractReport implements AlterableReportInt
     {
         $this->requestModifierCollection->getModifier('filter_on_all_campaigns')->alterRequest($request);
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

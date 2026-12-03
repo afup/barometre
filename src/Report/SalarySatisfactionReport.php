@@ -40,4 +40,9 @@ class SalarySatisfactionReport extends AbstractReport
     {
         return 5;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

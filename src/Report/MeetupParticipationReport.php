@@ -88,4 +88,9 @@ class MeetupParticipationReport extends AbstractReport
 
         return MeetupParticipationEnums::ONE_PER_MONTH;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

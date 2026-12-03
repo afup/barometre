@@ -29,4 +29,9 @@ class PhpVersionReport extends AbstractReport
     {
         return 'php_version';
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

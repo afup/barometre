@@ -95,4 +95,9 @@ class CompanyCountyReport extends AbstractReport
     {
         return null;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }
