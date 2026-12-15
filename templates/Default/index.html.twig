@@ -3,13 +3,13 @@
 {% block title %}{{ report.label|trans }} | {{ parent() }}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-9">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div>
             {{ render(path('afup_barometre_report_detail', {reportName: report_name })) }}
         </div>
-        <div class="col-md-3">
+        <aside>
             <h1>Filtres</h1>
             {% block filters include('Filters/index.html.twig', {form: form}) %}
-        </div>
+        </aside>
     </div>
 {% endblock %}

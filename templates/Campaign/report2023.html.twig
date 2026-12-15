@@ -13,8 +13,8 @@
 
 
 {% block content %}
-    <div class="row report2015">
-        <div class="col-md-8">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="content-text">
         <h1>Résultats de la campagne {{ campaignName }}</h1>
 
         <h2>Introduction</h2>
@@ -154,13 +154,13 @@
             <a href="https://mastodon.online/@afup">Mastodon @afup</a> ou <a href="https://www.linkedin.com/groups/43478/">LinkedIn</a>).</p>
         </div>
 
-        <div class="col-md-4">
+        <aside>
             <h1>Résultats détaillés</h1>
 
-            <div class="well">
+            <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}
             </div>
-        </div>
+        </aside>
 
     </div>
 {% endblock %}

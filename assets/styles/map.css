@@ -1,0 +1,38 @@
+#map {
+    float: left;
+    margin-right: 1ex;
+    text-align: center;
+    width: 100%;
+
+    svg {
+        height: auto;
+        max-width: 500px;
+    }
+}
+
+#background path {
+    fill: none;
+    stroke: #000;
+    stroke-width: .2px;
+}
+
+div.tooltip {
+    background: #b0c4de;
+    border: 0;
+    border-radius: 8px;
+    height: 28px;
+    padding: 2px;
+    position: absolute;
+    text-align: center;
+}
+
+/* Palette "Blues" de ColorBrewer (Apache 2.0, Cynthia Brewer), 9 classes */
+.Blues .q0-9 { fill: rgb(247, 251, 255); }
+.Blues .q1-9 { fill: rgb(222, 235, 247); }
+.Blues .q2-9 { fill: rgb(198, 219, 239); }
+.Blues .q3-9 { fill: rgb(158, 202, 225); }
+.Blues .q4-9 { fill: rgb(107, 174, 214); }
+.Blues .q5-9 { fill: rgb(66, 146, 198); }
+.Blues .q6-9 { fill: rgb(33, 113, 181); }
+.Blues .q7-9 { fill: rgb(8, 81, 156); }
+.Blues .q8-9 { fill: rgb(8, 48, 107); }

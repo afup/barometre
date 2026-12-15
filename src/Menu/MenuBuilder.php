@@ -38,7 +38,7 @@ class MenuBuilder
     protected function getBaseMenu()
     {
         $menu = $this->factory->createItem('menu');
-        $menu->setChildrenAttribute('class', 'nav navbar-nav');
+        $menu->setChildrenAttribute('class', 'main-menu');
 
         $menu->addChild(
             'menu.result2026',
@@ -80,14 +80,12 @@ class MenuBuilder
                 'class' => 'dropdown',
             ],
             'uri' => '#',
-            'children_attributes' => [
-                'class' => 'dropdown-menu',
-            ],
         ]);
 
         $menu['menu.results']->setLinkAttributes([
-            'class' => 'dropdown-toggle',
             'data-toggle' => 'dropdown',
+            'aria-haspopup' => 'true',
+            'aria-expanded' => 'false',
         ]);
         $menu['menu.results']->setChildrenAttribute('class', 'dropdown-menu');
 

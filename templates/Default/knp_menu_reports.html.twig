@@ -1,15 +1,10 @@
 {% extends 'knp_menu.html.twig' %}
 
 {% block list %}
-    {% set listAttributes = listAttributes|merge({class: 'list-group'}) %}
+    {% set listAttributes = listAttributes|merge({class: 'reports-menu'}) %}
     {{ parent() }}
 {% endblock %}
 
 {% block label %}
     {{ item.label|trans }}
-{% endblock %}
-
-{% block item %}
-    {% set item = item.setAttribute('class', 'list-group-item') %}
-    {{ parent() }}
 {% endblock %}

@@ -120,13 +120,6 @@ services:
         tags:
           - { name: twig.extension }
 
-    App\Twig\Extension\GruntAssetExtension:
-        arguments:
-            $assetsDir: '%kernel.project_dir%/public/assets'
-            $basePath: '/assets'
-        tags:
-          - { name: twig.extension }
-
     App\EventListener\ResponseListener:
         tags:
             - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse }

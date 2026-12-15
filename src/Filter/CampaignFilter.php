@@ -20,7 +20,7 @@ class CampaignFilter implements FilterInterface
         $builder->add($this->getName(), EntityType::class, [
             'label' => 'filter.campaign',
             'class' => Campaign::class,
-            'attr' => ['class' => 'select2'],
+            'attr' => ['class' => 'multiselect'],
             'multiple' => true,
             'required' => false,
             'query_builder' => static function (EntityRepository $repository) {

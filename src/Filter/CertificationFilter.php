@@ -20,7 +20,7 @@ class CertificationFilter implements FilterInterface
         $builder->add($this->getName(), EntityType::class, [
             'label' => 'filter.certification',
             'class' => Certification::class,
-            'attr' => ['class' => 'select2'],
+            'attr' => ['class' => 'multiselect'],
             'multiple' => true,
             'required' => false,
             'query_builder' => static function (EntityRepository $repository) {

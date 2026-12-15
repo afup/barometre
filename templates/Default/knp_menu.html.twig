@@ -3,7 +3,7 @@
 {% block label %}
     {{ item.label|trans }}
     {% if item.hasChildren %}
-        <span class="caret"></span>
+        <i class="icon icon-chevron-down text-xs" aria-hidden="true"></i>
     {% endif %}
 {% endblock %}
 

@@ -3,8 +3,8 @@
 {% block title %}A propos du  Baromètre AFUP{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-8">
+    <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="content-text">
             <h1>A propos du Baromètre</h1>
 
             <h2>Genèse du baromètre</h2>
@@ -31,8 +31,8 @@
             <h2>En savoir plus</h2>
             <p>
                 Pour en savoir plus sur le fonctionnement du baromètre vous pouvez visionner la mini-conférence donnée sur le sujet lors du Forum PHP 2021 :
-                <div>
-                    <iframe width="560" height="315" src="https://www.youtube.com/embed/HdPigj6QgrA" frameborder="0" allowfullscreen></iframe>
+                <div class="my-4">
+                    <iframe class="aspect-video w-full max-w-xl" src="https://www.youtube.com/embed/HdPigj6QgrA" frameborder="0" allowfullscreen></iframe>
                 </div>
             </p>
 
@@ -41,13 +41,13 @@
             <p>Les contributeurs sont listés sur <a href="https://github.com/afup/barometre/graphs/contributors">la page github du projet</a>.</p>
         </div>
 
-        <div class="col-md-4">
+        <aside>
             <h1>Résultats détaillés</h1>
 
-            <div class="well">
+            <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}
             </div>
-        </div>
+        </aside>
 
     </div>
 

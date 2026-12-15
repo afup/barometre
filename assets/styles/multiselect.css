@@ -1,0 +1,34 @@
+/* Tom Select (filtres à choix multiples), aux couleurs du site */
+.ts-wrapper.form-control {
+    height: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.ts-wrapper .ts-control {
+    min-height: 38px;
+    border-color: var(--color-neutre-300);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+}
+
+.ts-wrapper.focus .ts-control {
+    border-color: var(--color-afup-500);
+    box-shadow: 0 0 0 2px var(--color-afup-100);
+}
+
+.ts-wrapper.multi .ts-control > .item {
+    background: var(--color-afup-500);
+    border: 1px solid var(--color-afup-500);
+    border-radius: 3px;
+    color: #fff;
+}
+
+.ts-wrapper.plugin-remove_button .item .remove {
+    border-left-color: rgba(255, 255, 255, .4);
+}
+
+.ts-dropdown {
+    z-index: 900;
+}

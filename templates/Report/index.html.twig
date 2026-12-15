@@ -4,15 +4,15 @@
 
     <h1>{{ report.label | trans }}</h1>
     {% if filters is not empty %}
-        <div class="filters-summary">
+        <div class="mb-4">
             {% for name, filter in filters %}
                 {% set title = attribute(form, name).vars.label|trans %}
                 {% if filter is iterable %}
                     {% for filterValue in filter %}
-                        <span class="label label-primary">{{ title }} : {{ filterValue }}</span>
+                        <span class="badge">{{ title }} : {{ filterValue }}</span>
                     {% endfor %}
                 {% else %}
-                    <span title="{{ title }}" class="label label-primary">{{ filter }}</span>
+                    <span title="{{ title }}" class="badge">{{ filter }}</span>
                 {% endif %}
             {% endfor %}
         </div>
@@ -21,7 +21,7 @@
     {% if report.hasResults %}
         {{ include("Report/" ~ report.name ~ ".html.twig", { results: report.data }) }}
     {% else %}
-        <div id="no-results">
+        <div id="no-results" class="card my-12 text-center">
             Aucune ou trop peu de données à afficher pour votre filtrage. Essayez de supprimer des filtres.
         </div>
     {% endif %}
