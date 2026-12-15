@@ -112,4 +112,9 @@ class SpecialitySalaryReport extends AbstractReport
     {
         return 6;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

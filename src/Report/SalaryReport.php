@@ -73,4 +73,9 @@ class SalaryReport extends AbstractReport
     {
         return 100;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

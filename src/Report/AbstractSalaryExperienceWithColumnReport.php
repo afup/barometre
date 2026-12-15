@@ -85,4 +85,9 @@ abstract class AbstractSalaryExperienceWithColumnReport extends AbstractReport
     }
 
     abstract protected function getColumn(): string;
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

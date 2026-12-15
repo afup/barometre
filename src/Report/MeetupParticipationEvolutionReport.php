@@ -90,4 +90,12 @@ class MeetupParticipationEvolutionReport extends AbstractDistributionEvolutionRe
 
         return MeetupParticipationEnums::ONE_PER_MONTH;
     }
+
+    /**
+     * Overrides execute() without applying the minResult threshold.
+     */
+    public function hidesSmallGroups(): bool
+    {
+        return false;
+    }
 }

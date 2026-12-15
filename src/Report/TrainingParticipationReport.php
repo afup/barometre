@@ -54,4 +54,9 @@ class TrainingParticipationReport extends AbstractReport
     {
         return -30;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

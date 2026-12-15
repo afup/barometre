@@ -40,4 +40,9 @@ class CompanyDepartmentReport extends AbstractReport
     {
         return 40;
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

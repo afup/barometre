@@ -68,4 +68,9 @@ abstract class AbstractDistributionEvolutionReport extends AbstractReport implem
     }
 
     abstract protected function getFieldName();
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

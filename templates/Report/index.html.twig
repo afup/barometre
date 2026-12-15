@@ -30,7 +30,14 @@
 
 {% block content %}
     {{ macros.display_report(report, filters, form) }}
+    {% set has_hidden_groups = report.hasResults and report.hidesSmallGroups %}
     {% for child_report in child_reports %}
         {{ macros.display_report(child_report.report, child_report.filters, form) }}
+        {% set has_hidden_groups = has_hidden_groups or (child_report.report.hasResults and child_report.report.hidesSmallGroups) %}
     {% endfor %}
+    {% if has_hidden_groups %}
+        <div class="mb-6 text-sm text-neutre-400 italic">
+            {{ 'report.view.hidden_small_groups'|trans({'%min_result%': min_result}) }}
+        </div>
+    {% endif %}
 {% endblock %}

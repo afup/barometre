@@ -29,4 +29,9 @@ class ContractWorkDurationReport extends AbstractReport
 
         $this->data = $this->queryBuilder->fetchAllAssociative();
     }
+
+    public function hidesSmallGroups(): bool
+    {
+        return true;
+    }
 }

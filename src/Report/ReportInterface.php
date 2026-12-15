@@ -52,6 +52,11 @@ interface ReportInterface
     public function getWeight(): ?int;
 
     /**
+     * Whether groups with too few responses (see minResult) are hidden from this report.
+     */
+    public function hidesSmallGroups(): bool;
+
+    /**
      * @return ReportInterface[]
      */
     public function getChildReports();

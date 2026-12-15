@@ -369,6 +369,10 @@
                 <source>report.view.info_annual_salary</source>
                 <target>Le salaire indiqué est le salaire brut fixe et variable</target>
             </trans-unit>
+            <trans-unit id="report.view.hidden_small_groups">
+                <source>report.view.hidden_small_groups</source>
+                <target>Pour préserver la confidentialité, les catégories comptant trop peu de réponses (seuil : %min_result%) ne sont pas affichées : les totaux peuvent donc varier selon les filtres.</target>
+            </trans-unit>
 
             <trans-unit id="report.view.leave_job">
                 <source>report.view.leave_job</source>

@@ -2,6 +2,7 @@ twig:
     default_path: '%kernel.project_dir%/templates'
     globals:
         ga_enabled: "%env(bool:GA_ENABLED)%"
+        min_result: "%minResult%"
 when@test:
     twig:
         strict_variables: true
