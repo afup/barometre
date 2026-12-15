@@ -1,6 +1,8 @@
 services:
   db:
     image: mysql:5.7
+    # mysql:5.7 has no arm64 image: force amd64 (emulated on Apple Silicon)
+    platform: linux/amd64
     # Same SQL mode as production (no ONLY_FULL_GROUP_BY)
     command: --sql-mode=STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION
     environment:
@@ -10,3 +12,8 @@ services:
       MYSQL_DATABASE: barometre
     volumes:
       - ./docker/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

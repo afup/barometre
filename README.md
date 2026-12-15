@@ -1,69 +1,70 @@
-# Baromètre
+# Baromètre des salaires PHP
 
-[http://barometre.afup.org](http://barometre.afup.org)
+Code source pour le site [barometre.afup.org](https://barometre.afup.org).
 
-[![Build Status](https://secure.travis-ci.org/afup/barometre.png?branch=master)](http://travis-ci.org/afup/barometre)
+[![Tests](https://github.com/afup/barometre/actions/workflows/tests.yaml/badge.svg)](https://github.com/afup/barometre/actions/workflows/tests.yaml)
 
-Lors du forum PHP 2013 l’Association Française des Utilisateurs de PHP (AFUP) et le cabinet de recrutement spécialisé Agence-e ont publié le résultat d'une enquête auprès des développeurs PHP : [le baromètre AFUP – Agence-e 2014](http://afup.org/docs/barometre/Barometre-AFUP-Agence-e-2014-Les-salaires-de-l-ecosysteme-PHP-en-France.pdf) présentant la rémunération des développeurs PHP ainsi que l’écosystème PHP en France.
+Depuis le Forum PHP 2013, l'[Association Française des Utilisateurs de PHP (AFUP)](https://afup.org) publie les résultats
+d'une enquête auprès des développeurs et développeuses PHP : rémunération brute et écosystème PHP en France.
+De 2013 à 2015, l'enquête a été menée en collaboration avec l'Agence-e ([baromètre 2014](https://barometre.afup.org/pdf/Barometre-AFUP-Agence-e-2014.pdf),
+[baromètre 2015](https://barometre.afup.org/pdf/Barometre-AFUP-Agence-e-2015.pdf)), puis chaque année avec l'appui de partenaires.
 
-Ce site a pour vocation de présenter les résultats de cette enquête en permettant de filtrer sur différents critères (le département, la rémunération, le type d'entreprise...) pour ainsi présenter des résultats plus en accord avec la situation du développeur les consultant.
+Ce site présente les résultats de cette enquête en permettant de filtrer sur différents critères (le département,
+la rémunération, le type d'entreprise…) pour présenter des résultats plus proches de la situation de la personne qui les consulte.
 
-## Installation locale (Symfony CLI + MySQL Docker)
+## Installation locale
 
-* cloner le dépot
-* installer Symfony CLI : https://symfony.com/download
-* démarrer MySQL : `make docker-up`
-* installer les dépendances et initialiser la base : `make init`
+### Pré-requis
 
-_Le port MySQL exposé est `3399` via `docker-compose.override.yml`._
-
-### Lancer l'application avec Symfony CLI
-
-```
-symfony server:start
-```
-
-Par défaut, Symfony CLI sert le dossier `public/`. Vous pouvez ensuite accéder au site via l’URL indiquée par la commande.
-
-Commandes utiles :
-
-```
-symfony server:stop
-symfony server:status
-symfony server:log
-```
-
-## Installation manuelle
+- PHP >= 8.5 avec les extensions `intl` et `pdo_mysql`
+- [Composer](https://getcomposer.org/download/)
+- [Docker](https://docs.docker.com/get-started/get-docker/)
+- [Symfony CLI](https://symfony.com/download) (optionnel)
 
 ### Installation
 
+1. Cloner le dépôt
+2. Démarrer MySQL : `make docker-up`
+3. Installer les dépendances, compiler le CSS et initialiser la base : `make init`
+
+> [!NOTE]
+> MySQL est exposé sur le port `3399` via `docker-compose.override.yml`, créé automatiquement par `make docker-up`.
+> L'image `mysql:5.7` n'existant pas pour arm64, elle tourne en émulation sur Apple Silicon.
+
+### Lancer l'application
+
+Avec la [Symfony CLI](https://symfony.com/download) :
+
+```bash
+symfony server:start -d
 ```
-php composer.phar install
+
+Le site est accessible sur https://127.0.0.1:8000 (`symfony server:stop` pour l'arrêter).
+
+Sans la Symfony CLI, avec le serveur intégré de PHP :
+
+```bash
+php -S 127.0.0.1:8000 -t public
 ```
 
-`composer install` récupère aussi les librairies JavaScript déclarées dans `importmap.php`
-(commande `importmap:install`). Node et npm ne sont plus nécessaires.
+Le site est alors accessible sur http://127.0.0.1:8000.
 
-### Build des assets
+## Assets
 
-Les assets sont servis par [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) :
+Node et npm ne sont pas nécessaires. Les assets sont servis par [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) :
 le JavaScript (`assets/app.js` et `assets/js/`) est chargé en modules ES via l'importmap, sans étape de build.
+Les librairies déclarées dans `importmap.php` sont téléchargées par `composer install` (commande `importmap:install`).
+Pour en ajouter une : `php bin/console importmap:require <paquet>`.
 
 Les styles (`assets/styles/app.css`) utilisent [Tailwind CSS](https://tailwindcss.com/), compilé par
 [tailwind-bundle](https://symfony.com/bundles/TailwindBundle/current/index.html) avec le binaire autonome
-de Tailwind (téléchargé dans `var/tailwind`, sans Node). Les couleurs et polices reprennent celles du site
-de l'AFUP ([afup/web](https://github.com/afup/web)).
+de Tailwind (téléchargé dans `var/tailwind`). `make init` le compile une fois ; pour le recompiler à chaque modification :
 
-```
-php bin/console tailwind:build
-```
-
-Pour le recompiler automatiquement à chaque modification :
-
-```
+```bash
 php bin/console tailwind:build --watch
 ```
 
+Les couleurs et polices reprennent celles du site de l'AFUP ([afup/web](https://github.com/afup/web)).
 Les graphiques sont dessinés par [Apache ECharts](https://echarts.apache.org/) (licence Apache 2.0) à partir
 des tableaux `table.highchart` des pages de résultats (`assets/js/table-chart.js`).
 
@@ -72,43 +73,26 @@ les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0), la palette 
 (`assets/styles/map.css`, Apache 2.0) et le ruban GitHub de github-fork-ribbon-css 0.2.3
 (`assets/styles/gh-fork-ribbon.css`, MIT).
 
-Pour ajouter une librairie JavaScript : `php bin/console importmap:require <paquet>`.
+## Base de données
 
-## Construction de la base de donnée
+Recharger les données de test :
 
-Création de la base
-```
-php app/console doctrine:database:create
-```
-
-Mise à jour/création du schema
-```
-php app/console doctrine:schema:update --force
+```bash
+php bin/console doctrine:fixtures:load
 ```
 
-## Chargement des données de test
+### Import de données réelles
 
-Pour charger les données de test, il faut effectuer un
+Le séparateur du fichier CSV doit être `;`. Par exemple, pour créer une campagne du 01/05/2013 au 01/11/2013 :
 
-```
-php app/console doctrine:fixtures:load --fixtures=src/Afup/BarometreBundle/DataTest/ORM/
-```
-
-
-## Installation de données réelles
-
-re installation des fixtures
-
-```
-php app/console doctrine:fixtures:load
+```bash
+php bin/console barometre:imports 2013 01/05/2013 01/11/2013 ~/Downloads/test.csv
 ```
 
-chargement des données.
+## Contribution
 
-Le séparateur du fichier csv doit être ";".
+Toute contribution est la bienvenue, vous trouverez les informations dans le fichier [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-```
-php app/console barometre:imports  2013 01/05/2013 01/11/2013  ~/Downloads/test.csv
-```
+## Sécurité
 
-pour créer une campagne du 01/05/2013 01/11/2013.
+Si vous trouvez un souci de sécurité, merci de lire [SECURITY.md](./SECURITY.md).
