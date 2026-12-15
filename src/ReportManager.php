@@ -12,6 +12,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ReportManager
 {
@@ -92,7 +93,7 @@ class ReportManager
         $report = $this->reportCollection->getReport($reportName);
 
         if (!$report) {
-            throw new \InvalidArgumentException(\sprintf('Report "%s" not found.', $reportName));
+            throw new NotFoundHttpException(\sprintf('Report "%s" not found.', $reportName));
         }
 
         $reportQueryBuilder = $this->createBaseQueryBuilder();
