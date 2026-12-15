@@ -18,7 +18,6 @@ la rémunération, le type d'entreprise…) pour présenter des résultats plus 
 
 - PHP >= 8.5 avec les extensions `intl` et `pdo_mysql`
 - [Composer](https://getcomposer.org/download/)
-- [Node.js et npm](https://nodejs.org/)
 - [Docker](https://docs.docker.com/get-started/get-docker/)
 - [Symfony CLI](https://symfony.com/download) (optionnel)
 
@@ -26,7 +25,7 @@ la rémunération, le type d'entreprise…) pour présenter des résultats plus 
 
 1. Cloner le dépôt
 2. Démarrer MySQL : `make docker-up`
-3. Installer les dépendances, builder les assets et initialiser la base : `make init`
+3. Installer les dépendances, compiler le CSS et initialiser la base : `make init`
 
 > [!NOTE]
 > MySQL est exposé sur le port `3399` via `docker-compose.override.yml`, créé automatiquement par `make docker-up`.
@@ -52,17 +51,27 @@ Le site est alors accessible sur http://127.0.0.1:8000.
 
 ## Assets
 
-Les assets sont buildés avec grunt (lancé par `make init`) :
+Node et npm ne sont pas nécessaires. Les assets sont servis par [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) :
+le JavaScript (`assets/app.js` et `assets/js/`) est chargé en modules ES via l'importmap, sans étape de build.
+Les librairies déclarées dans `importmap.php` sont téléchargées par `composer install` (commande `importmap:install`).
+Pour en ajouter une : `php bin/console importmap:require <paquet>`.
+
+Les styles (`assets/styles/app.css`) utilisent [Tailwind CSS](https://tailwindcss.com/), compilé par
+[tailwind-bundle](https://symfony.com/bundles/TailwindBundle/current/index.html) avec le binaire autonome
+de Tailwind (téléchargé dans `var/tailwind`). `make init` le compile une fois ; pour le recompiler à chaque modification :
 
 ```bash
-./node_modules/.bin/grunt
+php bin/console tailwind:build --watch
 ```
 
-Pour les builder automatiquement à chaque modification :
+Les couleurs et polices reprennent celles du site de l'AFUP ([afup/web](https://github.com/afup/web)).
+Les graphiques sont dessinés par [Apache ECharts](https://echarts.apache.org/) (licence Apache 2.0) à partir
+des tableaux `table.highchart` des pages de résultats (`assets/js/table-chart.js`).
 
-```bash
-./node_modules/.bin/grunt watch
-```
+Sources tierces présentes dans le dépôt : les polices Inter et Glegoo (`assets/fonts/`, SIL Open Font License),
+les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0), la palette « Blues » de ColorBrewer
+(`assets/styles/map.css`, Apache 2.0) et le ruban GitHub de github-fork-ribbon-css 0.2.3
+(`assets/styles/gh-fork-ribbon.css`, MIT).
 
 ## Base de données
 
