@@ -1,7 +1,7 @@
 App\Entity\ContainerEnvironmentUsage:
-    container_in_dev:
+    container0:
         name: 'En développement'
-    container_in_staging:
+    container1:
         name: 'En recette'
-    container_in_prod:
+    container2:
         name: 'En production'
