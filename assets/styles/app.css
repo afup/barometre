@@ -3,7 +3,6 @@
 
 /* Sources tierces */
 @import "./tarteaucitron.css";
-@import "./gh-fork-ribbon.css";
 
 /* Baromètre */
 @import "./fonts.css";
@@ -195,11 +194,3 @@
     }
 }
 
-/* Ruban GitHub aux couleurs de l'AFUP (hors calque, pour passer après sa feuille) */
-.github-fork-ribbon:before {
-    background-color: var(--color-afup-500);
-}
-
-.github-fork-ribbon:before, .github-fork-ribbon:after {
-    box-sizing: content-box;
-}
