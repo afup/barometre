@@ -466,7 +466,7 @@ const cartesianOption = (table) => {
             color: CHART_COLORS.muted,
             fontSize: 12,
             interval: 0,
-            ...(inverted ? {width: 260, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
+            ...(inverted ? {width: table.labelWidth, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
         },
     };
 
@@ -582,6 +582,8 @@ const draw = (chart, table) => {
 
     // Largeur disponible pour une étiquette de catégorie
     table.bandWidth = Math.max(40, container.clientWidth / Math.max(1, table.categories.length) - 8);
+    // Étiquettes à gauche des barres horizontales : moins larges sur téléphone
+    table.labelWidth = Math.round(Math.min(260, Math.max(90, container.clientWidth * 0.38)));
     // Nombre de lignes de la légende, pour lui laisser la place sous le graphique
     let rows = 1;
     let rowWidth = 0;
@@ -686,8 +688,32 @@ const charts = Array.from(document.querySelectorAll('table.highchart')).map((tab
     container.style.height = `${CHART_HEIGHT}px`;
     table.before(container);
 
-    return {container, table: readTable(table)};
+    return {container, element: table, table: readTable(table)};
 });
+
+// Sur mobile, un tableau affiché sous son graphique passe derrière une bascule
+// Graphique / Tableau, pour ne pas doubler la longueur de la page.
+const viewSwitch = (container, element) => {
+    const nav = document.createElement('div');
+    nav.className = 'view-switch';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'Affichage');
+    nav.innerHTML = '<button type="button" aria-pressed="true">Graphique</button><button type="button" aria-pressed="false">Tableau</button>';
+    const [chartButton, tableButton] = nav.querySelectorAll('button');
+    // Le tableau peut avoir été placé dans une boîte avec recherche (tables.js)
+    const tableBox = () => element.closest('.table-box') ?? element;
+    const show = (chart) => {
+        chartButton.setAttribute('aria-pressed', String(chart));
+        tableButton.setAttribute('aria-pressed', String(!chart));
+        container.classList.toggle('max-lg:hidden', !chart);
+        tableBox().classList.toggle('max-lg:hidden', chart);
+    };
+    chartButton.addEventListener('click', () => show(true));
+    tableButton.addEventListener('click', () => show(false));
+    container.before(nav);
+    // Après tables.js, qui peut encore placer le tableau dans sa boîte
+    queueMicrotask(() => show(true));
+};
 
 if (charts.length > 0) {
     let rendered = [];
@@ -699,6 +725,11 @@ if (charts.length > 0) {
     });
     charts.forEach(({table}) => {
         table.colorblind = colorblind;
+    });
+    charts.forEach(({container, element}) => {
+        if (element.style.display !== 'none') {
+            viewSwitch(container, element);
+        }
     });
 
     import('echarts').then((echarts) => {
