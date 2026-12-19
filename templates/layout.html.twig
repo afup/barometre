@@ -1,4 +1,5 @@
 {% extends "base.html.twig" %}
+{% import "_icons.html.twig" as icons %}
 
 {% block body %}
 
@@ -28,21 +29,53 @@
                     </a>
                 </div>
 
-                <button type="button" class="-mr-2 cursor-pointer rounded p-2 text-white sm:hidden" data-toggle="collapse" data-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false">
-                    <span class="sr-only">Ouvrir le menu</span>
-                    <svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+                <button type="button" class="group -mr-2 flex size-11 cursor-pointer items-center justify-center rounded text-white sm:hidden" data-toggle="collapse" data-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false">
+                    <span class="sr-only">Menu</span>
+                    {{ icons.ui('menu', 'size-7 group-aria-expanded:hidden') }}
+                    {{ icons.ui('close', 'hidden size-7 group-aria-expanded:block') }}
                 </button>
             </div>
         </div>
 
-        <nav id="navbar-collapse" class="hidden bg-afup-500 sm:block [&.in]:block">
-            <div class="mx-auto max-w-screen-2xl font-bold text-white uppercase">
-                <div class="hidden sm:block">
-                    {% block menu knp_menu_render('complete_menu') %}
-                </div>
-                <div class="sm:hidden">
-                    {% block menu2 knp_menu_render('menu') %}
-                </div>
+        <nav id="navbar-collapse" class="hidden sm:block sm:bg-afup-500 [&.in]:block" aria-label="Menu principal">
+            <div class="mx-auto hidden max-w-screen-2xl font-bold text-white uppercase sm:block">
+                {% block menu knp_menu_render('complete_menu') %}
+            </div>
+            {# Menu mobile : pages principales, puis les résultats rangés par thème #}
+            <div class="mobile-menu sm:hidden">
+                {% block menu2 %}
+                    {% set current_report = report_name|default(null) %}
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="{{ path('afup_barometre_campaign', {campaignName: 2026}) }}" class="mobile-menu-shortcut">Résultats 2026</a>
+                        <a href="{{ path('afup_barometre_press_review') }}" class="mobile-menu-shortcut">Revue de presse</a>
+                        <a href="{{ path('afup_barometre_about') }}" class="mobile-menu-shortcut">À propos</a>
+                    </div>
+
+                    <label class="mobile-menu-search">
+                        {{ icons.ui('search', 'size-5 shrink-0 text-neutre-400') }}
+                        <span class="sr-only">Chercher un résultat</span>
+                        <input type="search" placeholder="Chercher un résultat (salaire, PHP, IA…)" autocomplete="off" data-menu-search>
+                    </label>
+
+                    <p class="mobile-menu-title">Résultats détaillés</p>
+                    {% for group in report_groups() %}
+                        {% set group_open = current_report and current_report in group.reports|column('name') %}
+                        <details class="mobile-menu-group" {% if group_open %}open{% endif %}>
+                            <summary>
+                                <span class="mobile-menu-icon mobile-menu-icon-{{ group.key }}">{{ icons.theme(group.icon, 'size-5') }}</span>
+                                <span class="grow">{{ group.label }}</span>
+                                <span class="text-sm font-normal text-neutre-400">{{ group.reports|length }}</span>
+                                {{ icons.ui('down', 'mobile-menu-chevron size-5') }}
+                            </summary>
+                            <ul>
+                                {% for item in group.reports %}
+                                    <li><a href="{{ item.url }}" {% if item.name == current_report %}aria-current="page"{% endif %}>{{ item.label|trans }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                    {% endfor %}
+                    <p class="hidden py-4 text-center text-sm text-neutre-700" data-menu-empty>Aucun résultat ne correspond.</p>
+                {% endblock %}
             </div>
         </nav>
     </header>

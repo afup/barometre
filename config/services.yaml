@@ -120,6 +120,12 @@ services:
         tags:
           - { name: twig.extension }
 
+    App\Twig\Extension\ReportNavigationExtension:
+        arguments:
+            $context: '@App\Filtering\DefaultContext'
+        tags:
+          - { name: twig.extension }
+
     App\EventListener\ResponseListener:
         tags:
             - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse }

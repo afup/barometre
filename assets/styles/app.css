@@ -147,6 +147,227 @@
         }
     }
 
+    /* Menu mobile (layout.html.twig) : raccourcis, recherche, thèmes repliables */
+    .mobile-menu {
+        @apply max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-neutre-300 bg-white px-4 pt-4 pb-6;
+    }
+
+    .mobile-menu-shortcut {
+        @apply flex min-h-11 items-center justify-center rounded-xl bg-neutre-200 px-2 py-2 text-center text-sm font-semibold text-afup-800 hover:bg-afup-100 hover:text-afup-500;
+    }
+
+    .mobile-menu-search {
+        @apply mt-4 flex h-12 items-center gap-2 rounded-xl border border-neutre-300 bg-neutre-200 px-3 focus-within:border-afup-500 focus-within:ring-2 focus-within:ring-afup-100;
+
+        input {
+            @apply min-w-0 grow bg-transparent text-base outline-none;
+        }
+    }
+
+    .mobile-menu-title {
+        @apply mt-5 mb-1 text-xs font-semibold tracking-wider text-neutre-700 uppercase;
+    }
+
+    .mobile-menu-group {
+        @apply border-b border-neutre-300;
+
+        summary {
+            @apply flex min-h-14 cursor-pointer list-none items-center gap-3 font-semibold text-afup-800;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        &[open] .mobile-menu-chevron {
+            @apply rotate-180;
+        }
+
+        ul {
+            @apply m-0 pb-2 pl-12;
+        }
+
+        a {
+            @apply block py-2.5 text-neutre-700 hover:text-afup-500;
+        }
+
+        a[aria-current] {
+            @apply font-semibold text-afup-500;
+        }
+    }
+
+    .mobile-menu-icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-lg text-white;
+    }
+
+    .mobile-menu-icon-remuneration { @apply bg-afup-500; }
+    .mobile-menu-icon-profil { @apply bg-afup-700; }
+    .mobile-menu-icon-entreprise { @apply bg-afup-300; }
+    .mobile-menu-icon-pratiques { @apply bg-ruby-700; }
+    .mobile-menu-icon-ia { @apply bg-ruby-500; }
+    .mobile-menu-icon-autres { @apply bg-neutre-400; }
+
+    /* Filtres : colonne de droite sur ordinateur, panneau du bas sur mobile */
+    .filters-panel {
+        @apply max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:hidden max-lg:flex-col max-lg:justify-end;
+
+        &.open {
+            @apply max-lg:flex;
+        }
+    }
+
+    .filters-backdrop {
+        @apply grow bg-afup-900/50 lg:hidden;
+    }
+
+    .filters-sheet {
+        @apply max-lg:flex max-lg:max-h-[85dvh] max-lg:flex-col max-lg:rounded-t-2xl max-lg:bg-white max-lg:shadow-2xl;
+    }
+
+    .filters-sheet-header {
+        @apply flex items-center gap-2 max-lg:border-b max-lg:border-neutre-300 max-lg:py-2 max-lg:pr-2 max-lg:pl-4;
+
+        h1 {
+            @apply grow max-lg:m-0 max-lg:border-0 max-lg:p-0 max-lg:text-2xl;
+        }
+    }
+
+    .filters-reset {
+        @apply text-sm font-semibold text-afup-500 hover:underline max-lg:flex max-lg:min-h-11 max-lg:items-center max-lg:px-2 lg:hidden;
+    }
+
+    .filters-close {
+        @apply flex size-11 cursor-pointer items-center justify-center rounded-lg text-afup-800 hover:bg-neutre-200 lg:hidden;
+    }
+
+    .filters-sheet-body {
+        @apply max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:px-4 max-lg:pt-4;
+
+        /* Chaque filtre est une ligne facile à toucher */
+        .form-group {
+            @apply max-lg:mb-0! max-lg:border-b max-lg:border-neutre-300;
+        }
+
+        .filter-toggler {
+            @apply max-lg:mb-0! max-lg:flex! max-lg:min-h-12 max-lg:items-center max-lg:justify-between;
+        }
+
+        .form-row-content {
+            @apply max-lg:pb-3;
+        }
+
+        /* Le bouton "Filtrer" reste visible en bas du panneau */
+        button[type="submit"] {
+            @apply max-lg:sticky max-lg:bottom-0 max-lg:my-4 max-lg:min-h-12 max-lg:text-base max-lg:shadow-[0_-12px_12px_white];
+        }
+    }
+
+    /* Barre fixe des pages de résultat sur mobile, cachée quand le menu est ouvert */
+    .menu-open .report-bar {
+        @apply hidden;
+    }
+
+    .report-bar {
+        @apply fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-neutre-300 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden;
+    }
+
+    .report-bar-arrow {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-xl border border-neutre-300 text-afup-800;
+    }
+
+    a.report-bar-arrow {
+        @apply hover:border-afup-500 hover:text-afup-500;
+    }
+
+    .report-bar-filters {
+        @apply flex h-12 grow cursor-pointer items-center justify-center gap-2 rounded-xl bg-ruby-500 text-base font-semibold text-white hover:bg-ruby-700;
+    }
+
+    .report-bar-count {
+        @apply rounded-full bg-white px-2 text-xs font-bold text-ruby-500;
+    }
+
+    /* En-tête des pages de résultat : thème, puis titre */
+    .report-category {
+        @apply mt-6 mb-0 text-xs font-semibold tracking-wider text-afup-500 uppercase lg:mt-8;
+    }
+
+    h1.report-title {
+        @apply mt-1;
+    }
+
+    /* Chiffres clés (distribution des salaires) */
+    .key-figures {
+        @apply mb-6 grid grid-cols-2 gap-3 sm:max-w-xl;
+    }
+
+    .key-figure {
+        @apply rounded-2xl bg-neutre-200 px-4 py-3;
+
+        p {
+            @apply m-0;
+        }
+    }
+
+    .key-figure-label {
+        @apply text-sm;
+    }
+
+    .key-figure-value {
+        @apply font-titre text-2xl text-afup-800;
+    }
+
+    .key-figure-note {
+        @apply text-xs;
+    }
+
+    /* Tableaux sur petit écran (tables.js) */
+    .table-scroll {
+        @apply mb-6 overflow-x-auto;
+
+        .data-table {
+            @apply mb-0;
+        }
+    }
+
+    .table-search {
+        @apply mb-3 flex h-12 items-center gap-2 rounded-xl border border-neutre-300 bg-neutre-200 px-3 focus-within:border-afup-500 focus-within:ring-2 focus-within:ring-afup-100 sm:max-w-sm;
+
+        input {
+            @apply min-w-0 grow bg-transparent text-base outline-none;
+        }
+    }
+
+    .table-more {
+        @apply -mt-3 mb-6 min-h-11 w-full;
+    }
+
+    /* Bascule Graphique / Tableau sur mobile (table-chart.js) */
+    .view-switch {
+        @apply mb-4 grid grid-cols-2 rounded-xl bg-neutre-200 p-1 lg:hidden;
+
+        button {
+            @apply min-h-10 cursor-pointer rounded-lg text-sm font-semibold text-neutre-700;
+        }
+
+        button[aria-pressed="true"] {
+            @apply bg-white text-afup-800 shadow-sm;
+        }
+    }
+
+    /* Accueil (About/index.html.twig) */
+    .home-hero {
+        @apply bg-afup-800 text-white;
+    }
+
+    h1.home-hero-title {
+        @apply mt-2 mb-3 max-w-3xl border-0 pb-0 text-3xl leading-tight text-white sm:text-5xl;
+    }
+
+    .home-theme {
+        @apply flex flex-col gap-2 rounded-2xl border-2 border-neutre-300 p-4 hover:border-afup-500;
+    }
+
     /* Liste des résultats détaillés, dans la colonne de droite */
     .reports-menu {
         @apply m-0 divide-y divide-neutre-300;
