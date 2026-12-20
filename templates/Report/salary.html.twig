@@ -14,9 +14,7 @@
         {% for row in results %}
             <tr>
                 <td>
-                    {{ row.salarySliceFrom|number_format }}
-                    -
-                    {{ row.salarySliceTo|number_format }}
+                    {{ row.salarySliceFrom|number_format(0, ',', ' ') }} – {{ row.salarySliceTo|number_format(0, ',', ' ') }} €
                 </td>
                 <td class="text-right">{{ row.count }}</td>
             </tr>
