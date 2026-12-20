@@ -473,6 +473,14 @@ const cartesianOption = (table) => {
         return option;
     });
 
+    // Barres empilées trop étroites (beaucoup d'années sur un téléphone) :
+    // les étiquettes ne tiennent pas, les valeurs restent dans l'infobulle
+    if (table.stacked && !inverted && table.slotWidth < 44) {
+        series.forEach((serie) => {
+            serie.label = {...serie.label, show: false};
+        });
+    }
+
     // Dans une pile, la première série est en haut, comme avant
     if (table.stacked) {
         series.reverse();
@@ -487,7 +495,10 @@ const cartesianOption = (table) => {
         axisLabel: {
             color: CHART_COLORS.muted,
             fontSize: 12,
-            interval: 0,
+            // Années trop serrées : ECharts n'en garde qu'une sur deux (ou plus)
+            interval: !inverted && table.slotWidth < 36 && categories.every((category) => /^\d{4}$/.test(String(category)))
+                ? Math.ceil(40 / (table.slotWidth + 8)) - 1
+                : 0,
             ...(inverted ? {width: table.labelWidth, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
         },
     };
@@ -604,10 +615,15 @@ const draw = (chart, table) => {
     const font = `13px ${getComputedStyle(container).fontFamily}`;
 
     // Largeur disponible pour une étiquette de catégorie
-    table.bandWidth = Math.max(40, container.clientWidth / Math.max(1, table.categories.length) - 8);
+    table.slotWidth = container.clientWidth / Math.max(1, table.categories.length) - 8;
+    table.bandWidth = Math.max(40, table.slotWidth);
     // Étiquettes à gauche des barres horizontales : moins larges sur téléphone
     table.labelWidth = Math.round(Math.min(260, Math.max(90, container.clientWidth * 0.38)));
     table.narrow = container.clientWidth < 560;
+    // Beaucoup de barres verticales sur un écran étroit : barres horizontales
+    table.invertedOriginal ??= table.inverted;
+    table.inverted = table.invertedOriginal
+        || (table.narrow && table.graphType === 'column' && !table.stacked && table.categories.length > 8);
     // Nombre de lignes de la légende, pour lui laisser la place sous le graphique
     let rows = 1;
     let rowWidth = 0;
@@ -633,6 +649,22 @@ const draw = (chart, table) => {
             pieRowWidth += width;
         });
         table.pieLegendRows = pieRows;
+    }
+
+    // Barres horizontales : une ligne par catégorie, au lieu de les tasser
+    // dans la hauteur par défaut
+    if (table.inverted && table.graphType === 'column') {
+        const grouped = !table.stacked && table.series.length > 1;
+        const rowHeight = grouped ? 12 * table.series.length + 12 : 26;
+        const legendHeight = table.legend ? 15 + 25 * table.legendRows : 15;
+        const height = Math.max(table.narrow ? 200 : CHART_HEIGHT, table.categories.length * rowHeight + 45 + legendHeight);
+        if (container.style.height !== `${height}px`) {
+            container.style.height = `${height}px`;
+            chart.resize();
+        }
+    } else if (container.style.height !== `${CHART_HEIGHT}px`) {
+        container.style.height = `${CHART_HEIGHT}px`;
+        chart.resize();
     }
 
     const option = table.graphType === 'pie' ? pieOption(table) : cartesianOption(table);
@@ -673,6 +705,13 @@ const render = (echarts, container, table) => {
     let refresh = draw(chart, table);
 
     new ResizeObserver(() => {
+        // Passage écran étroit / large : le graphique est redessiné (légende
+        // des camemberts, barres horizontales)
+        if ((container.clientWidth < 560) !== table.narrow && container.clientWidth > 0) {
+            refresh = draw(chart, table);
+
+            return;
+        }
         chart.resize();
         if (refresh) {
             refresh();

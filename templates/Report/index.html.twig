@@ -10,7 +10,10 @@
         <div class="mb-4">
             {% for name, filter in filters %}
                 {% set title = attribute(form, name).vars.label|trans %}
-                {% if filter is iterable %}
+                {% if name == 'campaign' and filter is iterable and filter|length > 3 %}
+                    {# Évolutions : toutes les années en une seule étiquette #}
+                    <span class="badge">{{ title }} : {{ filter|first }} → {{ filter|last }} ({{ filter|length }})</span>
+                {% elseif filter is iterable %}
                     {% for filterValue in filter %}
                         <span class="badge">{{ title }} : {{ filterValue }}</span>
                     {% endfor %}
