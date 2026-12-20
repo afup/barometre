@@ -1,6 +1,6 @@
 {# Icônes au trait, en SVG en ligne (couleur : currentColor) #}
 {% macro theme(name, class = 'size-5') %}
-    <svg class="{{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="{{ class }}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         {%- if name == 'euro' -%}
             <path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/>
         {%- elseif name == 'user' -%}
@@ -18,7 +18,7 @@
 {% endmacro %}
 
 {% macro ui(name, class = 'size-5') %}
-    <svg class="{{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="{{ class }}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         {%- if name == 'menu' -%}
             <path d="M4 7h16M4 12h16M4 17h16"/>
         {%- elseif name == 'close' -%}

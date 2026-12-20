@@ -27,7 +27,7 @@ document.querySelectorAll('table.data-table').forEach((table, index) => {
 
     const search = document.createElement('label');
     search.className = 'table-search';
-    search.innerHTML = '<svg class="size-5 shrink-0 text-neutre-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+    search.innerHTML = '<svg class="size-5 shrink-0 text-neutre-400" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
         + `<span class="sr-only">Chercher dans le tableau</span><input type="search" autocomplete="off" placeholder="Chercher dans le tableau" aria-controls="data-table-${index}">`;
     table.id ||= `data-table-${index}`;
     box.prepend(search);
