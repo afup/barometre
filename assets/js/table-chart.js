@@ -311,18 +311,36 @@ const pieOption = (table) => {
         });
     }
 
+    const percentOf = (value) => (total ? (100 * value / total).toFixed(2) : '0.00');
+    // Écran étroit : les étiquettes autour du camembert seraient coupées,
+    // elles passent dans une légende sous le graphique.
+    const legendBelow = table.narrow && serie.dataLabelsEnabled;
+    const values = Object.fromEntries(serie.points.filter(Boolean).map((point) => [point.name, point.y]));
+
     return {
         tooltip: tooltip(table, (params) => `<strong>${escapeHtml(params.seriesName)}</strong><br>${escapeHtml(params.name)} : ${escapeHtml(params.value)}`),
+        ...(legendBelow ? {
+            legend: {
+                show: true,
+                bottom: 0,
+                itemGap: 12,
+                itemWidth: 12,
+                itemHeight: 12,
+                icon: 'circle',
+                textStyle: {color: CHART_COLORS.text, fontSize: 13},
+                formatter: (name) => (table.emoticon || table.valueAndPercent ? `${name} : ${percentOf(values[name])} %` : name),
+            },
+        } : {}),
         series: [{
             type: 'pie',
             name: serie.name,
-            radius: '66%',
-            center: ['50%', '50%'],
+            radius: legendBelow ? '62%' : '66%',
+            center: legendBelow ? ['50%', `${Math.max(36, 48 - 4 * table.pieLegendRows)}%`] : ['50%', '50%'],
             selectedMode: 'single',
             selectedOffset: 12,
             itemStyle: {borderColor: '#ffffff', borderWidth: 1},
             label: {
-                show: serie.dataLabelsEnabled,
+                show: serie.dataLabelsEnabled && !legendBelow,
                 color: '#000000',
                 fontSize: 11,
                 fontWeight: 'bold',
@@ -367,9 +385,13 @@ const cartesianOption = (table) => {
 
     // Valeurs des courbes : salaires annuels en k€ par défaut,
     // valeur exacte en euros avec data-graph-value-unit="euro" (ex. TJM)
-    const formatValue = table.valueUnit === 'euro'
+    const inEuros = table.valueUnit === 'euro';
+    // Étiquettes des points : une décimale, pour distinguer 32,1 et 32,6 k€
+    const formatValue = inEuros
         ? (value) => `${formatNumber(value)} €`
-        : (value) => `${Math.round(value / 1000)} k€`;
+        : (value) => `${new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1}).format(value / 1000)} k€`;
+    // Graduations de l'axe : entières, espacées d'au moins 1 k€ (minInterval)
+    const formatAxis = inEuros ? formatValue : (value) => `${Math.round(value / 1000)} k€`;
 
     const series = table.series.map((serie, index) => {
         const type = LINE_TYPES.includes(serie.type) ? 'line' : 'bar';
@@ -451,6 +473,14 @@ const cartesianOption = (table) => {
         return option;
     });
 
+    // Barres empilées trop étroites (beaucoup d'années sur un téléphone) :
+    // les étiquettes ne tiennent pas, les valeurs restent dans l'infobulle
+    if (table.stacked && !inverted && table.slotWidth < 44) {
+        series.forEach((serie) => {
+            serie.label = {...serie.label, show: false};
+        });
+    }
+
     // Dans une pile, la première série est en haut, comme avant
     if (table.stacked) {
         series.reverse();
@@ -465,8 +495,11 @@ const cartesianOption = (table) => {
         axisLabel: {
             color: CHART_COLORS.muted,
             fontSize: 12,
-            interval: 0,
-            ...(inverted ? {width: 260, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
+            // Années trop serrées : ECharts n'en garde qu'une sur deux (ou plus)
+            interval: !inverted && table.slotWidth < 36 && categories.every((category) => /^\d{4}$/.test(String(category)))
+                ? Math.ceil(40 / (table.slotWidth + 8)) - 1
+                : 0,
+            ...(inverted ? {width: table.labelWidth, overflow: 'break', align: table.labelsAlign || 'right'} : {width: table.bandWidth, overflow: 'break'}),
         },
     };
 
@@ -474,11 +507,12 @@ const cartesianOption = (table) => {
         type: 'value',
         scale: isLine,
         max: percentStacking ? 100 : undefined,
+        minInterval: isLine && !inEuros ? 1000 : undefined,
         splitLine: {lineStyle: {color: CHART_COLORS.grid}},
         axisLabel: {
             color: CHART_COLORS.muted,
             fontSize: 12,
-            formatter: isLine ? formatValue : (value) => (value >= 10000 ? `${value / 1000}k` : value),
+            formatter: isLine ? formatAxis : (value) => (value >= 10000 ? `${value / 1000}k` : value),
         },
     };
 
@@ -581,7 +615,15 @@ const draw = (chart, table) => {
     const font = `13px ${getComputedStyle(container).fontFamily}`;
 
     // Largeur disponible pour une étiquette de catégorie
-    table.bandWidth = Math.max(40, container.clientWidth / Math.max(1, table.categories.length) - 8);
+    table.slotWidth = container.clientWidth / Math.max(1, table.categories.length) - 8;
+    table.bandWidth = Math.max(40, table.slotWidth);
+    // Étiquettes à gauche des barres horizontales : moins larges sur téléphone
+    table.labelWidth = Math.round(Math.min(260, Math.max(90, container.clientWidth * 0.38)));
+    table.narrow = container.clientWidth < 560;
+    // Beaucoup de barres verticales sur un écran étroit : barres horizontales
+    table.invertedOriginal ??= table.inverted;
+    table.inverted = table.invertedOriginal
+        || (table.narrow && table.graphType === 'column' && !table.stacked && table.categories.length > 8);
     // Nombre de lignes de la légende, pour lui laisser la place sous le graphique
     let rows = 1;
     let rowWidth = 0;
@@ -594,6 +636,36 @@ const draw = (chart, table) => {
         rowWidth += width;
     });
     table.legendRows = rows;
+    // Lignes de la légende d'un camembert sur écran étroit (une part par entrée)
+    if (table.graphType === 'pie' && table.series[0]) {
+        let pieRows = 1;
+        let pieRowWidth = 0;
+        table.series[0].points.filter(Boolean).forEach((point) => {
+            const width = 12 + 5 + measure(`${point.name} : 00.00 %`, font) + 12;
+            if (pieRowWidth + width > container.clientWidth - 20 && pieRowWidth > 0) {
+                pieRows += 1;
+                pieRowWidth = 0;
+            }
+            pieRowWidth += width;
+        });
+        table.pieLegendRows = pieRows;
+    }
+
+    // Barres horizontales : une ligne par catégorie, au lieu de les tasser
+    // dans la hauteur par défaut
+    if (table.inverted && table.graphType === 'column') {
+        const grouped = !table.stacked && table.series.length > 1;
+        const rowHeight = grouped ? 12 * table.series.length + 12 : 26;
+        const legendHeight = table.legend ? 15 + 25 * table.legendRows : 15;
+        const height = Math.max(table.narrow ? 200 : CHART_HEIGHT, table.categories.length * rowHeight + 45 + legendHeight);
+        if (container.style.height !== `${height}px`) {
+            container.style.height = `${height}px`;
+            chart.resize();
+        }
+    } else if (container.style.height !== `${CHART_HEIGHT}px`) {
+        container.style.height = `${CHART_HEIGHT}px`;
+        chart.resize();
+    }
 
     const option = table.graphType === 'pie' ? pieOption(table) : cartesianOption(table);
     option.series.forEach((serie) => {
@@ -633,6 +705,13 @@ const render = (echarts, container, table) => {
     let refresh = draw(chart, table);
 
     new ResizeObserver(() => {
+        // Passage écran étroit / large : le graphique est redessiné (légende
+        // des camemberts, barres horizontales)
+        if ((container.clientWidth < 560) !== table.narrow && container.clientWidth > 0) {
+            refresh = draw(chart, table);
+
+            return;
+        }
         chart.resize();
         if (refresh) {
             refresh();
@@ -686,8 +765,32 @@ const charts = Array.from(document.querySelectorAll('table.highchart')).map((tab
     container.style.height = `${CHART_HEIGHT}px`;
     table.before(container);
 
-    return {container, table: readTable(table)};
+    return {container, element: table, table: readTable(table)};
 });
+
+// Sur mobile, un tableau affiché sous son graphique passe derrière une bascule
+// Graphique / Tableau, pour ne pas doubler la longueur de la page.
+const viewSwitch = (container, element) => {
+    const nav = document.createElement('div');
+    nav.className = 'view-switch';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'Affichage');
+    nav.innerHTML = '<button type="button" aria-pressed="true">Graphique</button><button type="button" aria-pressed="false">Tableau</button>';
+    const [chartButton, tableButton] = nav.querySelectorAll('button');
+    // Le tableau peut avoir été placé dans une boîte avec recherche (tables.js)
+    const tableBox = () => element.closest('.table-box') ?? element;
+    const show = (chart) => {
+        chartButton.setAttribute('aria-pressed', String(chart));
+        tableButton.setAttribute('aria-pressed', String(!chart));
+        container.classList.toggle('max-lg:hidden', !chart);
+        tableBox().classList.toggle('max-lg:hidden', chart);
+    };
+    chartButton.addEventListener('click', () => show(true));
+    tableButton.addEventListener('click', () => show(false));
+    container.before(nav);
+    // Après tables.js, qui peut encore placer le tableau dans sa boîte
+    queueMicrotask(() => show(true));
+};
 
 if (charts.length > 0) {
     let rendered = [];
@@ -699,6 +802,11 @@ if (charts.length > 0) {
     });
     charts.forEach(({table}) => {
         table.colorblind = colorblind;
+    });
+    charts.forEach(({container, element}) => {
+        if (element.style.display !== 'none') {
+            viewSwitch(container, element);
+        }
     });
 
     import('echarts').then((echarts) => {

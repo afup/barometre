@@ -1,15 +1,71 @@
 {% extends "layout.html.twig" %}
+{% import "_icons.html.twig" as icons %}
 
 {% block title %}{{ report.label|trans }} | {{ parent() }}{% endblock %}
 
 {% block content %}
+    {# Filtres actifs, pour le bouton "Filtrer" de la barre mobile #}
+    {% set active_filters = 0 %}
+    {% for child in form %}
+        {% if child.vars.name != 'submit' %}
+            {% if child.min is defined %}
+                {% set active_filters = active_filters + (child.min.vars.value is not empty or child.max.vars.value is not empty ? 1 : 0) %}
+            {% elseif child.vars.value is not empty %}
+                {% set active_filters = active_filters + 1 %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
     <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div>
+        <div class="min-w-0">
             {{ render(path('afup_barometre_report_detail', {reportName: report_name })) }}
         </div>
-        <aside>
-            <h1>Filtres</h1>
-            {% block filters include('Filters/index.html.twig', {form: form}) %}
+
+        {# Colonne de droite sur ordinateur, panneau du bas sur mobile (filters.js) #}
+        <aside id="filters-panel" class="filters-panel" aria-label="Filtres">
+            <div class="filters-backdrop" data-filters-close></div>
+            <div class="filters-sheet" role="dialog" aria-modal="true" aria-labelledby="filters-title">
+                <div class="filters-sheet-header">
+                    <h1 id="filters-title">Filtres</h1>
+                    <a href="{{ path('afup_barometre_report', {reportName: report_name}) }}" class="filters-reset">Tout effacer</a>
+                    <button type="button" class="filters-close" data-filters-close>
+                        <span class="sr-only">Fermer les filtres</span>
+                        {{ icons.ui('close', 'size-6') }}
+                    </button>
+                </div>
+                <div class="filters-sheet-body">
+                    {% block filters include('Filters/index.html.twig', {form: form}) %}
+                </div>
+            </div>
         </aside>
     </div>
+
+    {# Barre fixe en bas de l'écran sur mobile : rapport précédent, filtres, rapport suivant #}
+    {% set neighbours = report_neighbours(report_name) %}
+    <div class="h-20 lg:hidden"></div>
+    <nav class="report-bar" aria-label="Navigation entre les résultats">
+        {% if neighbours.previous %}
+            <a href="{{ neighbours.previous.url }}" class="report-bar-arrow" title="{{ neighbours.previous.label|trans }}">
+                <span class="sr-only">Résultat précédent : {{ neighbours.previous.label|trans }}</span>
+                {{ icons.ui('left') }}
+            </a>
+        {% else %}
+            <span class="report-bar-arrow opacity-40" aria-hidden="true">{{ icons.ui('left') }}</span>
+        {% endif %}
+        <button type="button" class="report-bar-filters" data-filters-open aria-controls="filters-panel" aria-expanded="false">
+            {{ icons.ui('filter') }}
+            Filtrer
+            {% if active_filters > 0 %}
+                <span class="report-bar-count"><span class="sr-only">filtres actifs :</span>{{ active_filters }}</span>
+            {% endif %}
+        </button>
+        {% if neighbours.next %}
+            <a href="{{ neighbours.next.url }}" class="report-bar-arrow" title="{{ neighbours.next.label|trans }}">
+                <span class="sr-only">Résultat suivant : {{ neighbours.next.label|trans }}</span>
+                {{ icons.ui('right') }}
+            </a>
+        {% else %}
+            <span class="report-bar-arrow opacity-40" aria-hidden="true">{{ icons.ui('right') }}</span>
+        {% endif %}
+    </nav>
 {% endblock %}

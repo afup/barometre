@@ -4,7 +4,7 @@ framework:
             - assets/
         excluded_patterns:
             # Feuilles importées par assets/styles/app.css : intégrées à la feuille compilée par Tailwind
-            - '*/assets/styles/{fonts,icons,map,multiselect,table-sort,tarteaucitron,gh-fork-ribbon}.css'
+            - '*/assets/styles/{fonts,icons,map,multiselect,table-sort,tarteaucitron}.css'
         public_prefix: /static/
         missing_import_mode: strict
 

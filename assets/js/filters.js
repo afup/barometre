@@ -13,3 +13,37 @@ document.querySelectorAll('.form-group .filter-toggler').forEach((toggler) => {
         icon?.classList.toggle('icon-chevron-up', hidden);
     });
 });
+
+// Sur mobile, les filtres s'ouvrent dans un panneau en bas de l'écran
+// (bouton "Filtrer" de la barre fixe).
+const panel = document.getElementById('filters-panel');
+const opener = document.querySelector('[data-filters-open]');
+
+if (panel && opener) {
+    const setOpen = (open) => {
+        panel.classList.toggle('open', open);
+        opener.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('overflow-hidden', open);
+        if (open) {
+            panel.querySelector('.filters-close')?.focus();
+        } else {
+            opener.focus();
+        }
+    };
+
+    opener.addEventListener('click', () => setOpen(true));
+    panel.querySelectorAll('[data-filters-close]').forEach((element) => {
+        element.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && panel.classList.contains('open')) {
+            setOpen(false);
+        }
+    });
+    // Revenu sur ordinateur (rotation, fenêtre agrandie) : la page reste utilisable
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+        if (event.matches && panel.classList.contains('open')) {
+            setOpen(false);
+        }
+    });
+}

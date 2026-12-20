@@ -69,9 +69,8 @@ Les graphiques sont dessinés par [Apache ECharts](https://echarts.apache.org/) 
 des tableaux `table.highchart` des pages de résultats (`assets/js/table-chart.js`).
 
 Sources tierces présentes dans le dépôt : les polices Inter et Glegoo (`assets/fonts/`, SIL Open Font License),
-les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0), la palette « Blues » de ColorBrewer
-(`assets/styles/map.css`, Apache 2.0) et le ruban GitHub de github-fork-ribbon-css 0.2.3
-(`assets/styles/gh-fork-ribbon.css`, MIT).
+les icônes de Font Awesome Free 6.7.2 (`assets/icons/`, CC BY 4.0) et la palette « Blues » de ColorBrewer
+(`assets/styles/map.css`, Apache 2.0).
 
 ## Base de données
 

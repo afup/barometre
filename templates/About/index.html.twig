@@ -1,12 +1,43 @@
 {% extends "layout.html.twig" %}
+{% import "_icons.html.twig" as icons %}
 
 {% block title %}A propos du  Baromètre AFUP{% endblock %}
+
+{% block main %}
+    {# Bandeau d'accueil (la page d'accueil du site redirige ici) #}
+    <section class="home-hero">
+        <div class="mx-auto max-w-screen-2xl px-5 py-8 sm:py-12">
+            <p class="text-xs font-semibold tracking-wider text-afup-300 uppercase">Baromètre des salaires du PHP</p>
+            <h1 class="home-hero-title">Combien gagnent les développeuses et développeurs PHP&nbsp;?</h1>
+            <p class="max-w-2xl text-base text-afup-100 sm:text-lg">
+                Les réponses de la communauté depuis 2013, à filtrer par poste, expérience, région ou taille d'entreprise.
+            </p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                <a href="{{ path('afup_barometre_report', {reportName: 'salary'}) }}" class="btn btn-primary min-h-12 px-6 text-base">Voir les salaires</a>
+                <a href="{{ path('afup_barometre_campaign', {campaignName: 2026}) }}" class="btn min-h-12 border-afup-300 px-6 text-base text-white hover:bg-afup-700">Résultats 2026</a>
+            </div>
+        </div>
+    </section>
+
+    <main class="mx-auto w-full max-w-screen-2xl grow px-5 pb-10">
+        <h2 class="mt-8">Explorer par thème</h2>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {% for group in report_groups() %}
+                <a href="{{ group.reports|first.url }}" class="home-theme {% if loop.last and loop.length is odd %}max-sm:col-span-2{% endif %}">
+                    <span class="mobile-menu-icon mobile-menu-icon-{{ group.key }}">{{ icons.theme(group.icon, 'size-5') }}</span>
+                    <span class="font-semibold text-afup-800">{{ group.label }}</span>
+                    <span class="text-sm">{{ group.reports|length }} résultats{% if group.description %}<span class="hidden sm:inline"> · {{ group.description }}</span>{% endif %}</span>
+                </a>
+            {% endfor %}
+        </div>
+
+        {{ block('content') }}
+    </main>
+{% endblock %}
 
 {% block content %}
     <div class="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div class="content-text">
-            <h1>A propos du Baromètre</h1>
-
             <h2>Genèse du baromètre</h2>
             <p>
                 Depuis le forum PHP 2013 l’<a href="https://www.afup.org">Association Française des Utilisateurs de PHP (AFUP)</a> publie les résultats d’une enquête auprès des développeurs PHP : en collaboration avec l'Agence-e de 2013 à 2015, l'AFUP a ainsi publié : <a href="{{ asset('pdf/Barometre-AFUP-Agence-e-2014.pdf') }}">le baromètre AFUP – Agence-e 2014</a> (données collectées en 2013) et <a href="{{ asset('pdf/Barometre-AFUP-Agence-e-2015.pdf') }}">le baromètre AFUP - Agence-e 2015</a> (données collectées en 2014). Elle a continué chaque année depuis, toujours en bénéficiant de l'appui de partenaires influents de notre milieu professionel, présentant la rémuneration brute des développeurs et développeuses PHP ainsi que l'écosystème PHP en France.
@@ -41,8 +72,8 @@
             <p>Les contributeurs sont listés sur <a href="https://github.com/afup/barometre/graphs/contributors">la page github du projet</a>.</p>
         </div>
 
-        <aside>
-            <h1>Résultats détaillés</h1>
+        <aside class="hidden lg:block">
+            <h2>Résultats détaillés</h2>
 
             <div class="card">
                 {% block menu_reports knp_menu_render('reports_menu', {}, 'reports') %}

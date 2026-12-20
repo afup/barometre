@@ -1,13 +1,19 @@
 {% import _self as macros %}
 
-{% macro display_report(report, filters, form) %}
-
-    <h1>{{ report.label | trans }}</h1>
+{% macro display_report(report, filters, form, child_reports = []) %}
+    {% set category = report_category(report.name) %}
+    {% if category %}
+        <p class="report-category">{{ category.label }}</p>
+    {% endif %}
+    <h1 {% if category %}class="report-title"{% endif %}>{{ report.label | trans }}</h1>
     {% if filters is not empty %}
         <div class="mb-4">
             {% for name, filter in filters %}
                 {% set title = attribute(form, name).vars.label|trans %}
-                {% if filter is iterable %}
+                {% if name == 'campaign' and filter is iterable and filter|length > 3 %}
+                    {# Évolutions : toutes les années en une seule étiquette #}
+                    <span class="badge">{{ title }} : {{ filter|first }} → {{ filter|last }} ({{ filter|length }})</span>
+                {% elseif filter is iterable %}
                     {% for filterValue in filter %}
                         <span class="badge">{{ title }} : {{ filterValue }}</span>
                     {% endfor %}
@@ -16,6 +22,10 @@
                 {% endif %}
             {% endfor %}
         </div>
+    {% endif %}
+
+    {% if report.hasResults and report.name == 'salary' %}
+        {{ _self.salary_figures(report, child_reports) }}
     {% endif %}
 
     {% if report.hasResults %}
@@ -28,8 +38,47 @@
 
 {% endmacro %}
 
+{# Chiffres clés de la distribution des salaires : réponses, et médiane de la
+   dernière année de l'évolution (sous-rapport salary_evolution) #}
+{% macro salary_figures(report, child_reports) %}
+    {% set responses = 0 %}
+    {% for row in report.data %}
+        {% set responses = responses + row.count %}
+    {% endfor %}
+    {% set evolution = null %}
+    {% for child_report in child_reports %}
+        {% if child_report.report.name == 'salary_evolution' and child_report.report.hasResults %}
+            {% set evolution = child_report.report.data %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="key-figures">
+        {% if evolution %}
+            {% set years = evolution|keys|sort %}
+            {% set last_year = years|last %}
+            {% set median = evolution[last_year].per_50 %}
+            <div class="key-figure">
+                <p class="key-figure-label">Salaire médian {{ last_year }}</p>
+                <p class="key-figure-value">{{ median|number_format(0, ',', ' ') }} €</p>
+                {% if years|length > 1 %}
+                    {% set previous = evolution[years[years|length - 2]].per_50 %}
+                    {% if previous > 0 %}
+                        {% set delta = (median - previous) / previous * 100 %}
+                        <p class="key-figure-note">{{ delta > 0 ? '+' : (delta < 0 ? '−' : '') }}{{ delta|abs|number_format(1, ',', ' ') }} % par rapport à {{ years[years|length - 2] }}</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+        <div class="key-figure">
+            <p class="key-figure-label">Réponses</p>
+            <p class="key-figure-value">{{ responses|number_format(0, ',', ' ') }}</p>
+            <p class="key-figure-note">salaire brut annuel</p>
+        </div>
+    </div>
+{% endmacro %}
+
 {% block content %}
-    {{ macros.display_report(report, filters, form) }}
+    {{ macros.display_report(report, filters, form, child_reports) }}
     {% for child_report in child_reports %}
         {{ macros.display_report(child_report.report, child_report.filters, form) }}
     {% endfor %}
